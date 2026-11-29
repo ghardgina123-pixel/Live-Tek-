@@ -3,6 +3,10 @@ import { Wallet, Loader2, Clock, Banknote } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { Link } from "@tanstack/react-router";
+import { useAuth } from "@/hooks/use-auth";
+import { WithdrawalDestination } from "@/components/WithdrawalDestination";
+import { canRequestWithdrawal, withdrawalFailure, withdrawalResult, withdrawalStatusLabel } from "@/lib/withdrawal-display";
 
 export const PAYOUT_SLA_HOURS = 72;
 
@@ -15,6 +19,7 @@ type OpenRequest = {
 };
 type State = {
   available_aoa: number;
+  min_amount_aoa: number;
   max_daily_aoa: number;
   remaining_today_aoa: number;
   has_open_request: boolean;
@@ -28,12 +33,7 @@ const kz = (v: number) =>
   "Kz " +
   Number(v || 0).toLocaleString("pt-AO", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-const STATUS_LABEL: Record<string, string> = {
-  pending: "Em fila de processamento",
-  processing: "A processar",
-  paid: "Pago",
-  cancelled: "Cancelado",
-};
+type HistoryRequest = OpenRequest & { destination: unknown; note: string | null };
 
 export function PayoutWallet({
   kind,
@@ -42,6 +42,9 @@ export function PayoutWallet({
   kind: "affiliate" | "courier";
   subtitle?: string;
 }) {
+  const { user } = useAuth();
+  const [history, setHistory] = useState<HistoryRequest[]>([]);
+  const [historyFailed, setHistoryFailed] = useState(false);
   const [state, setState] = useState<State | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -49,7 +52,14 @@ export function PayoutWallet({
   const rpcName = kind === "affiliate" ? "affiliate_withdrawable" : "courier_withdrawable";
 
   const load = useCallback(async () => {
-    const { data, error } = await supabase.rpc(rpcName as never);
+    if (!user) { setLoading(false); return; }
+    const [{ data, error }, requests] = await Promise.all([
+      supabase.rpc(rpcName),
+      supabase.from("payout_requests").select("id,amount_aoa,status,due_at,created_at,destination,note")
+        .eq("user_id", user.id).eq("kind", kind).order("created_at", { ascending: false }).limit(30),
+    ]);
+    setHistoryFailed(!!requests.error);
+    setHistory((requests.data ?? []) as HistoryRequest[]);
     if (error) {
       toast.error("Não foi possível carregar a carteira.");
       setLoading(false);
@@ -57,7 +67,7 @@ export function PayoutWallet({
     }
     setState(data as unknown as State);
     setLoading(false);
-  }, [rpcName]);
+  }, [rpcName, user?.id, kind]);
 
   useEffect(() => {
     void load();
@@ -65,23 +75,19 @@ export function PayoutWallet({
 
   const request = async () => {
     setBusy(true);
-    const { data, error } = await supabase.rpc("request_payout" as never, { _kind: kind } as never);
+    const { data, error } = await supabase.rpc("request_payout", { _kind: kind });
     setBusy(false);
     if (error) {
       toast.error("Não foi possível registar o pedido.");
       return;
     }
-    const res = data as unknown as { ok: boolean; reason?: string; due_at?: string };
-    if (!res?.ok) {
-      if (res?.reason === "daily_limit")
-        toast.error(`Limite máximo diário de ${kz(state?.max_daily_aoa ?? 0)} atingido.`);
-      else if (res?.reason === "insufficient_balance") toast.error("Sem saldo disponível.");
-      else if (res?.reason === "open_request") toast.error("Já existe um pedido em processamento.");
-      else toast.error("Pedido não aceite.");
+    const res = withdrawalResult(data);
+    if (!res.ok) {
+      toast.error(withdrawalFailure(res.reason, res.minAmount ?? state?.min_amount_aoa));
       await load();
       return;
     }
-    toast.success(`Saque pedido! Processamento em até ${PAYOUT_SLA_HOURS} horas.`);
+    toast.success("Levantamento registado. Aguarda análise.");
     await load();
   };
 
@@ -98,7 +104,8 @@ export function PayoutWallet({
   const remainingToday = state?.remaining_today_aoa ?? 0;
   const amountNow = Math.min(available, remainingToday);
   const open = state?.open_request ?? null;
-  const canRequest = !state?.has_open_request && amountNow > 0;
+  const minimum = state?.min_amount_aoa ?? 0;
+  const canRequest = canRequestWithdrawal(available, remainingToday, minimum, !!state?.has_open_request);
   const usedToday = Math.max(maxDaily - remainingToday, 0);
   const progress = maxDaily > 0 ? Math.min(100, Math.round((usedToday / maxDaily) * 100)) : 0;
 
@@ -125,7 +132,7 @@ export function PayoutWallet({
         />
       </div>
       <p className="mt-1 text-[11px] text-muted-foreground">
-        Limite máximo diário: {kz(maxDaily)} · disponível hoje: {kz(remainingToday)}
+        Mínimo: {kz(minimum)} · Limite máximo diário: {kz(maxDaily)} · disponível hoje: {kz(remainingToday)}
       </p>
 
       {open ? (
@@ -133,10 +140,10 @@ export function PayoutWallet({
           <Clock size={16} className="mt-0.5 text-primary" />
           <div className="text-xs">
             <p className="font-semibold">
-              {kz(open.amount_aoa)} · {STATUS_LABEL[open.status] ?? open.status}
+              {kz(open.amount_aoa)} · {withdrawalStatusLabel(open.status)}
             </p>
             <p className="text-muted-foreground">
-              Processamento até {new Date(open.due_at).toLocaleString("pt-AO")} ({PAYOUT_SLA_HOURS}
+              Prazo de análise: {new Date(open.due_at).toLocaleString("pt-AO")} ({PAYOUT_SLA_HOURS}
               h).
             </p>
           </div>
@@ -149,9 +156,19 @@ export function PayoutWallet({
       )}
 
       <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">
-        O levantamento é autónomo: pede diretamente aqui, sem aprovação manual. O valor é processado
-        num prazo máximo de {PAYOUT_SLA_HOURS} horas após o pedido.
+        A aprovação não é um pagamento. A transferência depende de confirmação bancária autenticada.
       </p>
+      <Button asChild variant="link" className="mt-1 h-auto p-0 text-xs"><Link to="/pagamentos">Gerir conta bancária</Link></Button>
+      <div className="mt-4 space-y-2 border-t border-border pt-3">
+        <h3 className="text-xs font-semibold">Histórico de levantamentos</h3>
+        {historyFailed ? <p className="text-xs text-destructive">Não foi possível carregar o histórico.</p> : history.length === 0
+          ? <p className="text-xs text-muted-foreground">Ainda sem pedidos de levantamento.</p>
+          : <ul className="space-y-3">{history.map((item) => <li key={item.id} className="space-y-1 border-b border-border pb-3 last:border-0">
+              <div className="flex flex-wrap justify-between gap-2 text-xs"><span>{withdrawalStatusLabel(item.status)} · {new Date(item.created_at).toLocaleDateString("pt-AO")}</span><strong>{kz(item.amount_aoa)}</strong></div>
+              <WithdrawalDestination value={item.destination} />
+              {item.note && <p className="break-words text-xs text-muted-foreground">Motivo: {item.note}</p>}
+            </li>)}</ul>}
+      </div>
     </section>
   );
 }

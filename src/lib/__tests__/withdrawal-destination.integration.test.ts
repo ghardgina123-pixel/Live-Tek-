@@ -53,7 +53,7 @@ async function storeAction(id:string|undefined,action:string) {
 describe.skipIf(!enabled)('Conjunto 2 — real RPC execution in disposable PostgreSQL',()=>{
  beforeAll(async()=>{
   await db.unsafe(readFileSync('src/lib/__tests__/fixtures/withdrawal-destination.sql','utf8'));
-  await db.unsafe(readFileSync('docs/finance/conjunto2-destinos-bancarios.sql','utf8'));
+  await db.unsafe(readFileSync('drizzle/migrations/0015_conjunto2_immutable_withdrawal_destinations.sql','utf8'));
   await db`insert into user_roles values(${admin},'admin')`;
  });
  afterAll(async()=>{await db.end();});

@@ -12,6 +12,8 @@ import { supabase } from "@/integrations/supabase/client";
 import { useServerFn } from "@tanstack/react-start";
 import { registerExternalInvoice, getExternalInvoicePdfUrl } from "@/lib/invoices.functions";
 import { toast } from "sonner";
+import { WithdrawalDestination } from "@/components/WithdrawalDestination";
+import { withdrawalFailure, withdrawalResult, withdrawalStatusLabel } from "@/lib/withdrawal-display";
 
 export const Route = createFileRoute("/_authenticated/admin/financeiro")({
   head: () => ({
@@ -74,6 +76,8 @@ type Tx = {
 };
 
 type PayoutReq = {
+  destination?: unknown;
+  note?: string | null;
   id: string;
   user_id: string;
   user_name: string | null;
@@ -118,6 +122,8 @@ function AdminFinance() {
   const [period, setPeriod] = useState<(typeof PERIODS)[number]["key"]>("30");
   const [method, setMethod] = useState("");
   const [storeQ, setStoreQ] = useState("");
+  const [rejectReasons, setRejectReasons] = useState<Record<string, string>>({});
+  const [payoutError, setPayoutError] = useState(false);
   const [busy, setBusy] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
@@ -130,7 +136,7 @@ function AdminFinance() {
 
   const load = useCallback(async () => {
     setLoading(true);
-    const [s, t, p] = await Promise.all([
+    const [s, t, p, destinations] = await Promise.all([
       supabase.rpc("admin_financial_summary"),
       supabase.rpc("admin_financial_transactions", {
         _status: status === "all" ? undefined : status,
@@ -139,28 +145,37 @@ function AdminFinance() {
         _limit: 200,
       }),
       supabase.rpc("admin_payout_requests"),
+      supabase.from("payout_requests").select("id,destination,note").order("created_at", { ascending: false }).limit(200),
     ]);
     setLoading(false);
     if (s.error) toast.error(s.error.message);
     else setSummary(s.data as unknown as Summary);
     if (t.error) { toast.error(t.error.message); setRows([]); }
     else setRows((t.data as unknown as Tx[]) ?? []);
-    if (p.error) setPayouts([]);
-    else setPayouts((p.data as unknown as PayoutReq[]) ?? []);
+    setPayoutError(!!p.error || !!destinations.error);
+    if (!p.error && !destinations.error) {
+      const byId = new Map((destinations.data ?? []).map((item) => [item.id, item]));
+      setPayouts(((p.data as unknown as PayoutReq[]) ?? []).map((item) => ({ ...item, ...byId.get(item.id) })));
+    }
   }, [status, method, fromISO]);
 
   useEffect(() => { load(); }, [load]);
 
-  const settle = async (id: string, ok: boolean) => {
+  const settle = async (id: string, nextStatus: "approved" | "processing" | "rejected") => {
+    const reason = (rejectReasons[id] ?? "").trim();
+    if (nextStatus === "rejected" && !reason) return toast.error("Indique o motivo da rejeição.");
     setBusy(id);
-    const { error } = await supabase.rpc("admin_settle_payout", {
+    const { data, error } = await supabase.rpc("admin_settle_payout", {
       _payout_id: id,
-      _status: ok ? "paid" : "rejected",
+      _status: nextStatus,
+      ...(nextStatus === "rejected" ? { _note: reason } : {}),
     });
     setBusy(null);
-    if (error) return toast.error(error.message);
-    toast.success(ok ? "Saque marcado como pago" : "Saque rejeitado");
-    load();
+    if (error) return toast.error("Operação recusada. Não foi possível atualizar o pedido.");
+    const result = withdrawalResult(data);
+    if (!result.ok) toast.error(withdrawalFailure(result.reason));
+    else toast.success(`Pedido ${withdrawalStatusLabel(result.status ?? nextStatus).toLowerCase()}.`);
+    void load();
   };
 
   const visible = (rows ?? []).filter((r) =>
@@ -292,7 +307,7 @@ function AdminFinance() {
 
         <section className="space-y-3">
           <h2 className="text-sm font-semibold">Pedidos de saque</h2>
-          {payouts === null ? (
+          {payoutError ? <p className="text-sm text-destructive">Não foi possível carregar os pedidos de saque.</p> : payouts === null ? (
             <div className="flex justify-center py-6"><Loader2 className="animate-spin text-primary" /></div>
           ) : payouts.length === 0 ? (
             <div className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">
@@ -307,7 +322,7 @@ function AdminFinance() {
                       <p className="truncate text-sm font-semibold">{p.user_name ?? "Utilizador"}</p>
                       <p className="text-[11px] text-muted-foreground">{p.kind} · {p.method ?? "—"}</p>
                     </div>
-                    <Badge className="shrink-0 border-0 bg-muted text-muted-foreground">{p.status}</Badge>
+                    <Badge className="shrink-0 border-0 bg-muted text-muted-foreground">{withdrawalStatusLabel(p.status)}</Badge>
                   </div>
                   <div className="mt-2 grid grid-cols-2 gap-2 text-[11px] text-muted-foreground">
                     <p>Valor: <span className="font-medium text-foreground">{kz(p.amount_aoa)}</span></p>
@@ -315,14 +330,16 @@ function AdminFinance() {
                     <p>Prazo: {dt(p.due_at)}</p>
                     <p>Processado: {dt(p.processed_at)}</p>
                   </div>
-                  {p.status !== "paid" && p.status !== "rejected" && (
-                    <div className="mt-3 flex gap-2">
-                      <Button size="sm" className="flex-1" disabled={busy === p.id} onClick={() => settle(p.id, true)}>
-                        {busy === p.id ? <Loader2 size={14} className="animate-spin" /> : <><CheckCircle2 size={14} className="mr-1" /> Marcar pago</>}
+                  <div className="mt-3"><WithdrawalDestination value={p.destination} /></div>
+                  {p.note && <p className="mt-1 break-words text-xs text-muted-foreground">Motivo: {p.note}</p>}
+                  {p.status === "processing" && <p className="mt-2 text-xs text-muted-foreground">Aguarda confirmação bancária autenticada.</p>}
+                  {["pending", "approved"].includes(p.status) && (
+                    <div className="mt-3 flex flex-wrap gap-2">
+                      <Input aria-label="Motivo da rejeição" placeholder="Motivo da rejeição" className="min-w-40 flex-1" value={rejectReasons[p.id] ?? ""} onChange={(event) => setRejectReasons((current) => ({ ...current, [p.id]: event.target.value }))} />
+                      <Button size="sm" disabled={busy === p.id} onClick={() => void settle(p.id, p.status === "pending" ? "approved" : "processing")}>
+                        {busy === p.id ? <Loader2 size={14} className="animate-spin" /> : <><CheckCircle2 size={14} className="mr-1" />{p.status === "pending" ? "Aprovar" : "Processar"}</>}
                       </Button>
-                      <Button size="sm" variant="outline" disabled={busy === p.id} onClick={() => settle(p.id, false)}>
-                        <XCircle size={14} className="mr-1" /> Rejeitar
-                      </Button>
+                      <Button size="sm" variant="outline" disabled={busy === p.id} onClick={() => void settle(p.id, "rejected")}><XCircle size={14} className="mr-1" /> Rejeitar</Button>
                     </div>
                   )}
                 </li>

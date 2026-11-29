@@ -4,9 +4,12 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { WithdrawalDestination } from "@/components/WithdrawalDestination";
+import { withdrawalFailure, withdrawalResult, withdrawalStatusLabel } from "@/lib/withdrawal-display";
 
 type Summary = {
   available_aoa: number;
+  min_amount_aoa: number;
   pending_aoa: number;
   reserved_aoa: number;
   sales_aoa: number;
@@ -31,6 +34,7 @@ type Withdrawal = {
   amount_aoa: number;
   status: string;
   created_at: string;
+  destination: unknown;
   bank_reference: string | null;
   rejection_reason: string | null;
 };
@@ -46,20 +50,13 @@ const KIND: Record<string, string> = {
   adjustment: "Ajuste",
   reversal: "Estorno",
 };
-const WSTATUS: Record<string, string> = {
-  PENDING_REVIEW: "Em análise",
-  APPROVED: "Aprovado",
-  PROCESSING: "Em transferência",
-  PAID: "Pago",
-  REJECTED: "Rejeitado",
-};
-
 export function StoreLedgerWallet({ storeId }: { storeId: string }) {
   const [s, setS] = useState<Summary | null>(null);
   const [entries, setEntries] = useState<Entry[]>([]);
   const [wds, setWds] = useState<Withdrawal[]>([]);
   const [amount, setAmount] = useState("");
   const [busy, setBusy] = useState(false);
+  const [loadError, setLoadError] = useState(false);
 
   const load = useCallback(async () => {
     const [a, b, c] = await Promise.all([
@@ -72,12 +69,17 @@ export function StoreLedgerWallet({ storeId }: { storeId: string }) {
         .limit(50),
       supabase
         .from("store_withdrawals")
-        .select("id,amount_aoa,status,created_at,bank_reference,rejection_reason")
+        .select("id,amount_aoa,status,created_at,bank_reference,rejection_reason,destination")
         .eq("store_id", storeId)
         .order("created_at", { ascending: false })
         .limit(20),
     ]);
-    if (a.error) return toast.error("Não foi possível carregar a carteira.");
+    if (a.error || b.error || c.error) {
+      setLoadError(true);
+      toast.error("Não foi possível carregar a carteira ou o histórico.");
+      return;
+    }
+    setLoadError(false);
     setS(a.data as unknown as Summary);
     setEntries((b.data ?? []) as Entry[]);
     setWds((c.data ?? []) as Withdrawal[]);
@@ -97,25 +99,17 @@ export function StoreLedgerWallet({ storeId }: { storeId: string }) {
     });
     setBusy(false);
     if (error) return toast.error("Pedido não aceite.");
-    const r = data as { ok: boolean; reason?: string };
+    const r = withdrawalResult(data);
     if (!r.ok) {
-      toast.error(
-        r.reason === "daily_limit"
-          ? `Limite máximo diário: ${kz(s?.max_daily_withdrawal_aoa ?? 0)}. Ainda pode levantar hoje ${kz(s?.remaining_today_aoa ?? 0)}.`
-          : r.reason === "invalid_amount"
-            ? "Indique um valor válido."
-            : r.reason === "insufficient_balance"
-              ? "Saldo disponível insuficiente."
-              : r.reason === "open_request"
-                ? "Já existe um levantamento em curso."
-                : "Pedido não aceite.",
-      );
+      toast.error(withdrawalFailure(r.reason, r.minAmount ?? s?.min_amount_aoa));
     } else {
       toast.success("Levantamento pedido. Aguarda aprovação manual.");
       setAmount("");
     }
     void load();
   };
+
+  if (loadError) return <p className="text-xs text-destructive">Não foi possível carregar a carteira. <Button variant="link" onClick={() => void load()}>Tentar novamente</Button></p>;
 
   if (!s)
     return (
@@ -160,9 +154,8 @@ export function StoreLedgerWallet({ storeId }: { storeId: string }) {
         </Button>
       </div>
       <p className="text-[11px] text-muted-foreground">
-        Limite máximo diário: {kz(s.max_daily_withdrawal_aoa)} (disponível hoje:{" "}
-        {kz(s.remaining_today_aoa)}). Cada pedido é revisto e transferido manualmente pela equipa
-        financeira.
+        Mínimo: {kz(s.min_amount_aoa)} · Limite máximo diário: {kz(s.max_daily_withdrawal_aoa)} (disponível hoje:{" "}
+        {kz(s.remaining_today_aoa)}). A aprovação não realiza uma transferência. O pagamento exige confirmação bancária autenticada.
       </p>
 
       {wds.length > 0 && (
@@ -172,15 +165,16 @@ export function StoreLedgerWallet({ storeId }: { storeId: string }) {
             {wds.map((w) => (
               <li
                 key={w.id}
-                className="flex justify-between rounded-lg border border-border px-2 py-1"
+                className="space-y-1 rounded-lg border border-border px-2 py-2"
               >
                 <span>
                   {new Date(w.created_at).toLocaleDateString("pt-AO")} ·{" "}
-                  {WSTATUS[w.status] ?? w.status}
+                  {withdrawalStatusLabel(w.status)}
                   {w.bank_reference ? ` · Ref ${w.bank_reference}` : ""}
                   {w.rejection_reason ? ` · ${w.rejection_reason}` : ""}
                 </span>
-                <strong>{kz(w.amount_aoa)}</strong>
+                <strong className="ml-2">{kz(w.amount_aoa)}</strong>
+                <WithdrawalDestination value={w.destination} />
               </li>
             ))}
           </ul>

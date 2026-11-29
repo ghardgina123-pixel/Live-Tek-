@@ -11,13 +11,14 @@ export function withdrawalResult(value: unknown): WithdrawalResult {
   };
 }
 
-export const withdrawalStatusLabel = (status: string) => ({
+const STATUS_LABELS: Record<string, string> = {
   pending: "Pendente de análise", PENDING_REVIEW: "Pendente de análise",
   approved: "Aprovado", APPROVED: "Aprovado",
   processing: "Em processamento", PROCESSING: "Em processamento",
   rejected: "Rejeitado", REJECTED: "Rejeitado",
   paid: "Pago", PAID: "Pago", cancelled: "Cancelado",
-})[status] ?? status;
+};
+export const withdrawalStatusLabel = (status: string) => STATUS_LABELS[status] ?? status;
 
 export function maskedBankAccount(value: unknown): string {
   if (typeof value !== "string" || !value.trim()) return "Não registado";
