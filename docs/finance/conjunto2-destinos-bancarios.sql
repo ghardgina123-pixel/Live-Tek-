@@ -1,4 +1,4 @@
--- Live Teká — Conjunto 2 — SQL completo para revisão, NÃO APLICADO.
+-- Live Teká — Conjunto 2 — referência do SQL aplicado em 0015; ver relatório de validação.
 -- Não altera limites, fórmulas de saldo, comissões, M1/M2 ou pagamentos.
 -- Pagamento permanece fechado até integração bancária autenticada oficial.
 -- Não há backfill de destinos: um destino histórico nunca pode ser inventado.

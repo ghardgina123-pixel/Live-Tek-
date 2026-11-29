@@ -1,6 +1,7 @@
 # Roadmap
 
-- [ ] Conjunto 2 (autorização 24/11, retoma 26/11): reconstruir SQL completo sobre pedidos existentes, validar os oito grupos em PostgreSQL isolado e apresentar SQL final para aprovação conforme regra permanente; depois aplicar e ligar carteiras/histórico/gestor, sem transferências nem dados fictícios na base partilhada.
+- [x] Conjunto 2: migrações 0015/0016 aplicadas sobre pedidos existentes; destinos imutáveis, estados e respostas reais ligados às carteiras/histórico/gestor; 26 testes PostgreSQL com o SQL aplicado, 3 testes de apresentação e 9 testes internos bancários aprovados; carteira autenticada e recusa por saldo zero verificadas em desktop/mobile, sem pedidos fictícios na base partilhada.
+- [ ] Conjunto 2: validar operações visíveis no painel com sessão de gestor e pedido real financiado; a sessão disponibilizada não tem admin e os pedidos existentes são zero. Transferência/estado Pago aguardam confirmação autenticada e integração oficial do banco; nenhum teste bancário oficial declarado aprovado.
 
 - [ ] Pedido 23/11: limitar larguras de formulários/perfil/carrinho/painel, organizar Live horizontal no desktop e verificar Painel autenticado/recomendados vazios em desktop e mobile, sem alterar operações.
 
