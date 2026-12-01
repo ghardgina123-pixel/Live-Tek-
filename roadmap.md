@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Pedido 01/12: preparar SQL final M1/M2 com aprovação independente restrita, convites exclusivos e proteção de propostas; preparar correção não aplicada dos planos/checkout, relatório comparativo e validação segura sem executar SQL ou alterar produção.
+
 - [x] Conjunto 2: migrações 0015/0016 aplicadas sobre pedidos existentes; destinos imutáveis, estados e respostas reais ligados às carteiras/histórico/gestor; 26 testes PostgreSQL com o SQL aplicado, 3 testes de apresentação e 9 testes internos bancários aprovados; carteira autenticada e recusa por saldo zero verificadas em desktop/mobile, sem pedidos fictícios na base partilhada.
 - [ ] Conjunto 2: validar operações visíveis no painel com sessão de gestor e pedido real financiado; a sessão disponibilizada não tem admin e os pedidos existentes são zero. Transferência/estado Pago aguardam confirmação autenticada e integração oficial do banco; nenhum teste bancário oficial declarado aprovado.
 
