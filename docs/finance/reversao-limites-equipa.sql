@@ -25,6 +25,7 @@ DECLARE signature text;
 BEGIN
  FOREACH signature IN ARRAY ARRAY[
  'public.admin_save_withdrawal_limit(text,text,text,numeric,numeric,bigint,text)',
+ 'public.admin_review_withdrawal_limit(uuid,boolean,text)',
  'public.request_store_withdrawal(uuid,numeric)',
  'public.request_payout(text,text,jsonb)',
  'public.admin_withdrawal_action(uuid,text,text,text,text)',
@@ -37,7 +38,7 @@ BEGIN
  END LOOP;
 END $freeze_m1$;
 REVOKE INSERT,UPDATE,DELETE,TRUNCATE ON public.staff_members,public.staff_roles,
- public.staff_change_requests,public.withdrawal_limits,public.financial_audit_log
+ public.staff_invitations,public.staff_change_requests,public.withdrawal_limits,public.financial_audit_log
  FROM PUBLIC,anon,authenticated,service_role;
 -- Conservar configurações atuais; nunca repor valores monetários silenciosamente.
 -- Conservar staff_can e políticas M1: não devolver acessos a membros revogados.

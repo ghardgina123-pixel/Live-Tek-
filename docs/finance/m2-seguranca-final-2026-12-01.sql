@@ -1,6 +1,6 @@
 -- LIVE TEKÁ M2 — equipa operacional sobre autenticação e auditoria existentes.
--- REVISÃO FINAL 01/12/2026. NÃO APLICADO. Substitui a integração revisada anterior.
-BEGIN;
+-- REVISÃO FINAL 02/12/2026. NÃO APLICADO. Substitui a integração revisada anterior.
+-- Não contém BEGIN/COMMIT: a ferramenta de migração controla a transação.
 -- A tentativa anterior foi cancelada antes de execução. Nenhuma migração autorizada nesta fase.
 -- Não modifica user_roles, não cria gestores raiz ou autenticação paralela.
 DO $preflight$
@@ -441,7 +441,6 @@ REVOKE INSERT,UPDATE,DELETE,TRUNCATE ON public.staff_roles,public.staff_members,
 REVOKE INSERT,UPDATE,DELETE,TRUNCATE ON public.financial_audit_log FROM PUBLIC,anon,authenticated,service_role;
 CREATE TRIGGER financial_audit_no_truncate BEFORE TRUNCATE ON public.financial_audit_log
  FOR EACH STATEMENT EXECUTE FUNCTION public.block_mutation();
-COMMIT;
 -- Nenhum INSERT de contas, membros, funções ou aprovadores é incluído.
 -- Bootstrap de funções/equipa exige dois indivíduos já autorizados; não autoatribuir team.approve.
 -- Envios reutilizam dispatch existente, mas o wrapper autenticado deverá manter o token no servidor.
