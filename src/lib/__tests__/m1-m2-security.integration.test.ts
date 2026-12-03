@@ -40,6 +40,11 @@ describe('M1/M2 proposal static safety', () => {
       expect(sql).not.toContain(`CREATE OR REPLACE FUNCTION public.${name}`);
     }
   });
+  it('M1 preserves transaction-stable now() for the Luanda daily boundary', () => {
+    const sql = readFileSync('docs/finance/m1-seguranca-final-2026-12-02.sql', 'utf8');
+    expect(sql).toContain("RETURN date_trunc('day',now() AT TIME ZONE r.timezone) AT TIME ZONE r.timezone;");
+    expect(sql).not.toContain("RETURN date_trunc('day',clock_timestamp() AT TIME ZONE r.timezone)");
+  });
   it('M1 and M2 leave transaction control to the migration tool', () => {
     for (const path of ['docs/finance/m1-seguranca-final-2026-12-02.sql','docs/finance/m2-seguranca-final-2026-12-01.sql','docs/finance/planos-servico-bloqueio-final-2026-12-02.sql']) {
       const sql = readFileSync(path, 'utf8');
@@ -144,7 +149,7 @@ describe.skipIf(!enabled)('M1/M2 isolated PostgreSQL execution', () => {
     await expect(review(result.request_id as string, false)).rejects.toThrow('missing_or_terminal_request');
   });
 
-  it('a stale concurrent proposal cannot overwrite a newer approved revision', async () => {
+  it('a stale proposal cannot overwrite a newer approved revision', async () => {
     const [current] = await db`select revision from withdrawal_limits where currency='AOA'`;
     const first = await propose(12000, 188000, Number(current?.revision));
     const stale = await propose(14000, 170000, Number(current?.revision));
@@ -162,6 +167,33 @@ describe.skipIf(!enabled)('M1/M2 isolated PostgreSQL execution', () => {
       select staff_can('limits.review') as review,staff_can('finance.view') as finance,staff_can('team.manage') as team
     `);
     expect(permissions).toMatchObject({ review: true, finance: false, team: false });
+    await expect(asUser(reviewer, () => db`select min_withdrawal_aoa()`)).rejects.toThrow('not_authorized');
+    await expect(asUser(reviewer, () => db`select max_daily_withdrawal_aoa()`)).rejects.toThrow('not_authorized');
+  });
+
+  it('two simultaneous reviews cannot apply two proposals for the same revision', async () => {
+    const [current] = await db`select revision from withdrawal_limits where currency='AOA'`;
+    const first = await propose(12000, 186000, Number(current?.revision));
+    const second = await propose(15000, 160000, Number(current?.revision));
+    const secondDb = postgres({ host: '127.0.0.1', port: 55443, user: 'postgres', database: 'postgres', max: 1 });
+    const reviewSecond = async () => {
+      await secondDb`select set_config('test.uid',${reviewer},false)`;
+      await secondDb.unsafe('SET ROLE authenticated');
+      try {
+        await secondDb`select admin_review_withdrawal_limit(${second.request_id as string},true,'LOCAL CONCURRENT REVIEW')`;
+      } finally { await secondDb.unsafe('RESET ROLE'); }
+    };
+    try {
+      const results = await Promise.allSettled([
+        review(first.request_id as string, true),
+        reviewSecond(),
+      ]);
+      expect(results.filter((result) => result.status === 'fulfilled')).toHaveLength(1);
+      const refused = results.find((result): result is PromiseRejectedResult => result.status === 'rejected');
+      expect(String(refused?.reason)).toContain('configuration_changed_reload');
+      const [row] = await db`select min_amount,max_daily_amount from withdrawal_limits where currency='AOA'`;
+      expect([[12000,186000],[15000,160000]]).toContainEqual([Number(row?.min_amount),Number(row?.max_daily_amount)]);
+    } finally { await secondDb.end(); }
   });
 
   it('suspension immediately overrides limit-review authorization', async () => {
@@ -169,6 +201,8 @@ describe.skipIf(!enabled)('M1/M2 isolated PostgreSQL execution', () => {
     await asUser(manager, () => db`select admin_set_staff_status(${reviewer},'suspended',${member?.version},'LOCAL TEST SUSPENSION')`);
     const result = await propose(12000, 187000);
     await expect(review(result.request_id as string, true)).rejects.toThrow('not_authorized');
+    await expect(asUser(reviewer, () => db`select min_withdrawal_aoa()`)).rejects.toThrow('not_authorized');
+    await expect(asUser(reviewer, () => db`select max_daily_withdrawal_aoa()`)).rejects.toThrow('not_authorized');
     const [after] = await db`select version from staff_members where user_id=${reviewer}`;
     await asUser(manager, () => db`select admin_set_staff_status(${reviewer},'active',${after?.version},'LOCAL TEST RESTORE')`);
     await review(result.request_id as string, false);

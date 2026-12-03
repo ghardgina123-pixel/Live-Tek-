@@ -76,12 +76,29 @@ REVOKE ALL ON FUNCTION public.withdrawal_limit_aoa_required() FROM PUBLIC,anon,a
 -- Os validadores existentes continuam a chamar estas mesmas funções. Não há fallback
 -- para financial_settings nem alteração das fórmulas diárias por beneficiário.
 CREATE OR REPLACE FUNCTION public.min_withdrawal_aoa() RETURNS numeric
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path=pg_catalog,pg_temp
-AS $fn$ SELECT (public.withdrawal_limit_aoa_required()).min_amount $fn$;
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path=pg_catalog,pg_temp
+AS $fn$
+BEGIN
+  -- Mesmo suspenso/revogado, um membro da categoria exclusiva não recupera RPCs gerais.
+  IF EXISTS(SELECT 1 FROM public.staff_members m JOIN public.staff_roles r ON r.id=m.role_id
+    WHERE m.user_id=auth.uid() AND r.category='aprovador_limites')
+    AND NOT public.staff_can('limits.read') THEN
+    RAISE EXCEPTION 'not_authorized';
+  END IF;
+  RETURN (public.withdrawal_limit_aoa_required()).min_amount;
+END $fn$;
 
 CREATE OR REPLACE FUNCTION public.max_daily_withdrawal_aoa() RETURNS numeric
-LANGUAGE sql STABLE SECURITY DEFINER SET search_path=pg_catalog,pg_temp
-AS $fn$ SELECT (public.withdrawal_limit_aoa_required()).max_daily_amount $fn$;
+LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path=pg_catalog,pg_temp
+AS $fn$
+BEGIN
+  IF EXISTS(SELECT 1 FROM public.staff_members m JOIN public.staff_roles r ON r.id=m.role_id
+    WHERE m.user_id=auth.uid() AND r.category='aprovador_limites')
+    AND NOT public.staff_can('limits.read') THEN
+    RAISE EXCEPTION 'not_authorized';
+  END IF;
+  RETURN (public.withdrawal_limit_aoa_required()).max_daily_amount;
+END $fn$;
 
 CREATE OR REPLACE FUNCTION public.withdrawal_day_start(_currency text DEFAULT 'AOA')
 RETURNS timestamptz
@@ -91,7 +108,7 @@ DECLARE r public.withdrawal_limits;
 BEGIN
   IF _currency IS DISTINCT FROM 'AOA' THEN RAISE EXCEPTION 'unsupported_market_currency'; END IF;
   r:=public.withdrawal_limit_aoa_required();
-  RETURN date_trunc('day',clock_timestamp() AT TIME ZONE r.timezone) AT TIME ZONE r.timezone;
+  RETURN date_trunc('day',now() AT TIME ZONE r.timezone) AT TIME ZONE r.timezone;
 END $fn$;
 
 REVOKE ALL ON FUNCTION public.min_withdrawal_aoa(),public.max_daily_withdrawal_aoa() FROM PUBLIC,anon;

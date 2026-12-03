@@ -291,7 +291,8 @@ BEGIN
  version=staff_invitations.version+1,updated_at=clock_timestamp() RETURNING * INTO i;
  PERFORM public.fin_audit('team.invited','staff_members',i.id::text,NULL,
  (to_jsonb(i)-'token_hash')::text,'ok',NULL,jsonb_build_object('reason',_reason));
- -- Token entregue uma vez ao fluxo autenticado de Gestor 1; nunca logar/retornar ao browser.
+ -- Token devolvido uma vez ao chamador autorizado; o wrapper servidor não deve
+ -- incluí-lo na resposta ao browser nem em logs. A RPC direta continua disponível a Gestor 1.
  RETURN jsonb_build_object('invitation_id',i.id,'token',token,'version',i.version,'expires_at',i.expires_at);
 END $fn$;
 -- _user é o UUID do convite, não um UUID fictício de utilizador sem conta.
