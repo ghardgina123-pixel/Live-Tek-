@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Pedido 01/12: preparar SQL final M1/M2 com aprovação independente restrita, convites exclusivos e proteção de propostas; preparar correção não aplicada dos planos/checkout, relatório comparativo e validação segura sem executar SQL ou alterar produção.
+- [x] Pedido 01/12: SQL final M1/M2 e contenção de planos preparados sem aplicar; dupla autorização restrita, convites exclusivos, propostas imutáveis e cálculos por categoria preservados; 19 testes M1/M2/planos e 15 de Checkout aprovados; relatório em docs/finance/relatorio-final-m1-m2-checkout-2026-12-03.md. Nenhum dado real ou pagamento alterado.
 - [ ] Aprovador independente: António Garcia foi indicado em 02/12, mas é o Gestor 1 proponente e não pode aprovar as próprias alterações; aguardar nome/email de outra pessoa autorizada, sem atribuir a função automaticamente.
 
 - [x] Conjunto 2: migrações 0015/0016 aplicadas sobre pedidos existentes; destinos imutáveis, estados e respostas reais ligados às carteiras/histórico/gestor; 26 testes PostgreSQL com o SQL aplicado, 3 testes de apresentação e 9 testes internos bancários aprovados; carteira autenticada e recusa por saldo zero verificadas em desktop/mobile, sem pedidos fictícios na base partilhada.
