@@ -18,7 +18,7 @@
 |---|---|---|
 | Gestor Geral propõe alterações | **CORRIGIDO E PREPARADO** | `admin_save_withdrawal_limit` exige `limits.manage`, que o M2 concede apenas à identidade protegida de Gestor 1. Apesar do nome histórico, cria uma proposta pendente e não grava limites. |
 | Autor não aprova a própria proposta | **VALIDADO TECNICAMENTE** | RPC e trigger recusam autoaprovação; o teste direto pelo Gestor 1 foi recusado. |
-| Outro indivíduo previamente autorizado decide | **PENDENTE DE IDENTIDADE/AUTORIZAÇÃO** | O mecanismo existe, mas nenhum aprovador real foi criado ou atribuído. António Garcia foi indicado em 02/12, porém é também o proponente e não satisfaz independência. É necessário nome/email de outra pessoa. |
+| Outro indivíduo previamente autorizado decide | **CONFIGURAÇÃO MANUAL POSTERIOR** | Decisão de 04/12: nenhum aprovador será criado ou atribuído automaticamente; o utilizador adicionará essa pessoa manualmente. Até lá, as alterações de limites permanecem bloqueadas. António Garcia continua apenas como Gestor Geral proponente e nunca pode aprovar as próprias propostas. |
 | Aprovador limitado a aprovar/rejeitar limites | **CORRIGIDO E PREPARADO / VALIDADO TECNICAMENTE** | Categoria `aprovador_limites`, apenas `limits.review`, conta verificada, membro ativo e não admin. Sem `finance.view`, `team.manage`, leitura direta da configuração, auditoria financeira geral ou RPCs gerais de mínimo/máximo. Lê propostas `limits.change`. |
 | Nada entra em vigor antes da aprovação | **VALIDADO TECNICAMENTE** | O teste confirmou valores inalterados enquanto a proposta estava pendente e também após rejeição. |
 | Antes/depois, autor, aprovador, data, motivo e estado | **CORRIGIDO E PREPARADO** | A fila existente do M2 guarda payload anterior/solicitado, `requested_by`, `requested_at`, `reviewed_by`, `reviewed_at`, `reason`, `review_reason` e `status`. A auditoria regista a transição. |
@@ -27,7 +27,7 @@
 
 ## 2. Estado final do M1 — limites financeiros
 
-**Estado global: CORRIGIDO E PREPARADO + VALIDADO TECNICAMENTE em fixture local; PENDENTE DE IDENTIDADE/AUTORIZAÇÃO para ativação real.**
+**Estado global: CORRIGIDO E PREPARADO + VALIDADO TECNICAMENTE em fixture local; PENDENTE DE APROVAÇÃO DO SQL E CONFIGURAÇÃO MANUAL DO APROVADOR para ativação real.**
 
 O SQL final:
 
@@ -150,7 +150,7 @@ Cobertura local: limites Angola preservados; proposta sem efeito antes da revis�
 
 ## Dependências, riscos e sequência recomendada
 
-1. **Identidade:** indicar outra pessoa, com nome/email, para o papel exclusivo de aprovador de limites. António não pode aprovar as próprias propostas.
+1. **Identidade:** manter apenas `antoniogarciagarcia375@gmail.com` como Gestor Geral. O aprovador exclusivo de limites será adicionado manualmente pelo utilizador; nenhuma conta ou função de aprovador será semeada. António não pode aprovar as próprias propostas.
 2. **M2:** obter aprovação expressa apenas do SQL M2 final; ensaiar numa réplica integral antes de aplicar.
 3. **Integração M2:** ligar `/convite`, wrapper de email/token, membros, funções e controlos existentes; não anunciar entrega por simples enfileiramento.
 4. **M1:** obter aprovação expressa separada; aplicar somente depois do M2 e ligar propostas/revisões ao painel existente.
