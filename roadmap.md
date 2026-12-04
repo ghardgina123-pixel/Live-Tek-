@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Pedido 04/12: aplicar M2 → M1 na base real após esclarecer a identidade `antoniogarciagarcia370@gmail.com`; essa conta não existe atualmente e não pode aprovar configurações sem registo, email verificado e independência face ao Gestor Geral `antoniogarciagarcia375@gmail.com`. Não aplicar autoaprovação.
+- [ ] Pedido 04/12: aplicar M2 → M1 na base real apenas com o Gestor Geral `antoniogarciagarcia375@gmail.com`; excluir o email errado `antoniogarciagarcia370@gmail.com`, não criar aprovador nem aprovar configurações automaticamente. Os 19 testes isolados passaram antes da aplicação.
 - [x] Pedido 01/12: SQL final M1/M2 e contenção de planos preparados sem aplicar; dupla autorização restrita, convites exclusivos, propostas imutáveis e cálculos por categoria preservados; 19 testes M1/M2/planos e 15 de Checkout aprovados; relatório em docs/finance/relatorio-final-m1-m2-checkout-2026-12-03.md. Nenhum dado real ou pagamento alterado.
 - [ ] Aprovador independente: fica sem atribuição automática e será adicionado manualmente pelo utilizador. Manter apenas o email do Gestor Geral `antoniogarciagarcia375@gmail.com`; alterações de limites continuam bloqueadas até existir outra pessoa verificada, e o Gestor Geral nunca aprova as próprias propostas.
 
