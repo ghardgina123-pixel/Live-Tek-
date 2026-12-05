@@ -19,6 +19,17 @@ async function asUser<T>(userId: string, action: () => Promise<T>): Promise<T> {
   await db.unsafe('SET ROLE authenticated');
   try { return await action(); } finally { await db.unsafe('RESET ROLE'); }
 }
+async function inviteLocal(email: string, roleId: string): Promise<Json> {
+  const [row] = await asUser(manager, () => db`
+    select admin_invite_staff(${email},${roleId},'LOCAL TEST EXPLICIT INVITE') as result
+  `);
+  const result = row?.result as Json;
+  expect(result).not.toHaveProperty('token');
+  const [queued] = await db`select payload->>'text' as text from local_email_queue order by id desc limit 1`;
+  const token = String(queued?.text).split('#token=')[1];
+  if (!token || !/^[a-f0-9]{64}$/.test(token)) throw new Error('local_queue_token_missing');
+  return { ...result, token };
+}
 async function propose(min: number, max: number, revision?: number) {
   const [current] = await db`select revision from withdrawal_limits where currency='AOA'`;
   const [row] = await asUser(manager, () => db`
@@ -63,18 +74,12 @@ describe.skipIf(!enabled)('M1/M2 isolated PostgreSQL execution', () => {
     await db.unsafe(readFileSync('docs/finance/m1-seguranca-final-2026-12-02.sql', 'utf8'));
     await db.unsafe(readFileSync('docs/finance/planos-servico-bloqueio-final-2026-12-02.sql', 'utf8'));
 
-    const [requested] = await asUser(manager, () => db`
-      select admin_request_staff_change('role.save',${db.json({ name: 'LOCAL LIMIT REVIEWER', category: 'aprovador_limites', permissions: ['limits.review'] })},'LOCAL TEST REVIEWER ROLE') as result
-    `);
-    await asUser(secondAdmin, () => db`
-      select admin_review_staff_change(${(requested?.result as Json).request_id as string},true,'LOCAL TEST SECOND ADMIN APPROVAL')
-    `);
-    const [role] = await db`select id from staff_roles where category='aprovador_limites'`;
-    approverRole = role?.id as string;
-    const [invite] = await asUser(manager, () => db`
-      select admin_invite_staff('limit.reviewer@local.test',${approverRole},'LOCAL TEST REVIEWER INVITE') as result
-    `);
-    await asUser(reviewer, () => db`select accept_staff_invite(${(invite?.result as Json).token as string})`);
+    const bootstrapRole = '00000000-0000-4000-8000-000000000101';
+    const bootstrap = await inviteLocal('single.use@local.test', bootstrapRole);
+    await asUser(singleUse, () => db`select accept_staff_invite(${bootstrap.token as string})`);
+    approverRole = '00000000-0000-4000-8000-000000000102';
+    const invite = await inviteLocal('limit.reviewer@local.test', approverRole);
+    await asUser(reviewer, () => db`select accept_staff_invite(${invite.token as string})`);
   });
 
   afterAll(async () => { await db.end(); });
@@ -209,20 +214,15 @@ describe.skipIf(!enabled)('M1/M2 isolated PostgreSQL execution', () => {
   });
 
   it('an invitation token cannot be accepted by another person or used twice', async () => {
-    const [invite] = await asUser(manager, () => db`
-      select admin_invite_staff('invited.person@local.test',${approverRole},'LOCAL IDENTITY BOUND INVITE') as result
-    `);
-    const token = (invite?.result as Json).token as string;
+    const invite = await inviteLocal('invited.person@local.test', approverRole);
+    const token = invite.token as string;
     await expect(asUser(outsider, () => db`select accept_staff_invite(${token})`)).rejects.toThrow('invalid_invitation');
     await asUser(invited, () => db`select accept_staff_invite(${token})`);
     await expect(asUser(invited, () => db`select accept_staff_invite(${token})`)).rejects.toThrow('invalid_invitation');
   });
 
   it('an expired invitation cannot be accepted', async () => {
-    const [invite] = await asUser(manager, () => db`
-      select admin_invite_staff('expired.invite@local.test',${approverRole},'LOCAL EXPIRED INVITE') as result
-    `);
-    const result = invite?.result as Json;
+    const result = await inviteLocal('expired.invite@local.test', approverRole);
     await db`update staff_invitations set expires_at=clock_timestamp()-interval '1 second' where id=${result.invitation_id as string}`;
     await expect(asUser(expired, () => db`select accept_staff_invite(${result.token as string})`)).rejects.toThrow('invalid_invitation');
   });

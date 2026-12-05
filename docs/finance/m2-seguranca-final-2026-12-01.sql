@@ -1,5 +1,5 @@
 -- LIVE TEKÁ M2 — equipa operacional sobre autenticação e auditoria existentes.
--- REVISÃO FINAL 02/12/2026. NÃO APLICADO. Substitui a integração revisada anterior.
+-- REVISÃO CONSOLIDADA 05/12/2026. NÃO APLICADO. Substitui a integração revisada anterior.
 -- Não contém BEGIN/COMMIT: a ferramenta de migração controla a transação.
 -- A tentativa anterior foi cancelada antes de execução. Nenhuma migração autorizada nesta fase.
 -- Não modifica user_roles, não cria gestores raiz ou autenticação paralela.
@@ -11,6 +11,8 @@ BEGIN
  IF to_regclass('public.user_roles') IS NULL OR to_regclass('public.financial_audit_log') IS NULL
  OR to_regprocedure('public.fin_audit(text,text,text,text,text,text,text,jsonb)') IS NULL
  THEN RAISE EXCEPTION 'existing_roles_audit_required'; END IF;
+ IF to_regprocedure('public.enqueue_email(text,jsonb)') IS NULL
+ THEN RAISE EXCEPTION 'existing_email_queue_required'; END IF;
  IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname='postgres' AND rolbypassrls)
  THEN RAISE EXCEPTION 'verified_function_owner_required'; END IF;
  IF EXISTS(SELECT 1 FROM pg_auth_members am JOIN pg_roles r ON r.oid=am.roleid
@@ -57,11 +59,11 @@ LANGUAGE sql IMMUTABLE SET search_path=pg_catalog,pg_temp AS $fn$
  SELECT _permissions IS NOT NULL AND _category IN ('contabilista','financeiro','gestor','aprovador_limites')
  AND array_position(_permissions,NULL) IS NULL
  AND _permissions <@ ARRAY['finance.view','finance.prepare','finance.approve','finance.process','finance.reject',
- 'finance.execute','finance.invoice.register','limits.read','limits.manage','limits.review','team.read','team.manage','team.approve']::text[]
+ 'finance.invoice.register','limits.read','limits.manage','limits.review','team.read','team.manage','team.approve']::text[]
  AND (CASE WHEN _category='aprovador_limites' THEN _permissions=ARRAY['limits.review']::text[]
  ELSE NOT ('limits.review'=ANY(_permissions)) AND NOT ('limits.manage'=ANY(_permissions)) END)
  AND NOT (_category='contabilista' AND _permissions && ARRAY['finance.execute','finance.process']::text[])
- AND (NOT (_permissions && ARRAY['finance.prepare','finance.approve','finance.process','finance.reject','finance.execute','finance.invoice.register']::text[]) OR 'finance.view'=ANY(_permissions))
+ AND (NOT (_permissions && ARRAY['finance.prepare','finance.approve','finance.process','finance.reject','finance.invoice.register']::text[]) OR 'finance.view'=ANY(_permissions))
  AND (NOT ('limits.manage'=ANY(_permissions)) OR 'limits.read'=ANY(_permissions))
  AND (NOT (_permissions && ARRAY['team.manage','team.approve']::text[]) OR 'team.read'=ANY(_permissions))
  AND (NOT ('team.approve'=ANY(_permissions)) OR _category='gestor')
@@ -72,8 +74,9 @@ CREATE FUNCTION public.staff_can(_permission text) RETURNS boolean
 LANGUAGE plpgsql STABLE SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $fn$
 DECLARE a uuid:=auth.uid(); m public.staff_members; r public.staff_roles;
 BEGIN
- IF a IS NULL OR _permission IS NULL OR _permission NOT IN
- ('finance.view','finance.prepare','finance.approve','finance.process','finance.reject','finance.execute',
+ IF a IS NULL OR NOT EXISTS(SELECT 1 FROM auth.users u WHERE u.id=a AND u.email_confirmed_at IS NOT NULL)
+ OR _permission IS NULL OR _permission NOT IN
+ ('finance.view','finance.prepare','finance.approve','finance.process','finance.reject',
  'finance.invoice.register','limits.read','limits.manage','limits.review','team.read','team.manage','team.approve') THEN RETURN false; END IF;
  SELECT * INTO m FROM public.staff_members WHERE user_id=a;
  IF FOUND THEN
@@ -95,7 +98,9 @@ BEGIN
    AND public.has_role(a,'admin') AND EXISTS(SELECT 1 FROM auth.users u WHERE u.id=a
     AND lower(btrim(u.email))='antoniogarciagarcia375@gmail.com' AND u.email_confirmed_at IS NOT NULL);
  END IF;
- RETURN public.has_role(a,'admin');
+ RETURN public.staff_inviter_valid(a) AND _permission=ANY(ARRAY[
+ 'team.read','team.manage','team.approve','limits.read','finance.view','finance.prepare',
+ 'finance.approve','finance.process','finance.reject','finance.invoice.register']::text[]);
 END $fn$;
 ALTER FUNCTION public.staff_can(text) OWNER TO postgres;
 REVOKE ALL ON FUNCTION public.staff_can(text) FROM PUBLIC,anon,authenticated,service_role;
@@ -138,6 +143,7 @@ CREATE TABLE public.staff_invitations (
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(), email text NOT NULL UNIQUE,
  role_id uuid NOT NULL REFERENCES public.staff_roles(id), role_version bigint NOT NULL,
  permissions text[] NOT NULL, invited_by uuid NOT NULL, token_hash bytea,
+ bootstrap boolean NOT NULL DEFAULT false,
  expires_at timestamptz NOT NULL, version bigint NOT NULL DEFAULT 1,
  status text NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','accepted','revoked')),
  delivery text NOT NULL DEFAULT 'not_queued' CHECK(delivery IN ('not_queued','queued','failed','suppressed')),
@@ -145,7 +151,7 @@ CREATE TABLE public.staff_invitations (
  updated_at timestamptz NOT NULL DEFAULT clock_timestamp(),
  CHECK(email=lower(btrim(email)))
 );
-GRANT SELECT(id,email,role_id,role_version,permissions,invited_by,expires_at,version,status,delivery,
+GRANT SELECT(id,email,bootstrap,role_id,role_version,permissions,invited_by,expires_at,version,status,delivery,
  accepted_by,accepted_at,created_at,updated_at) ON public.staff_invitations TO authenticated;
 GRANT ALL ON public.staff_invitations TO service_role;
 ALTER TABLE public.staff_invitations ENABLE ROW LEVEL SECURITY;
@@ -170,6 +176,8 @@ BEGIN
  IF _reason IS NULL OR length(btrim(_reason))<3 OR length(_reason)>2000 OR _payload IS NULL
  OR jsonb_typeof(_payload)<>'object' THEN RAISE EXCEPTION 'invalid_change'; END IF;
  IF _operation='role.save' THEN
+  IF NULLIF(_payload->>'id','')::uuid IN ('00000000-0000-4000-8000-000000000101'::uuid,'00000000-0000-4000-8000-000000000102'::uuid)
+  THEN RAISE EXCEPTION 'bootstrap_template_immutable'; END IF;
   c:=_payload->>'category';
   IF _payload->>'name' IS NULL OR length(btrim(_payload->>'name')) NOT BETWEEN 2 AND 80 THEN RAISE EXCEPTION 'invalid_role_name'; END IF;
   IF NULLIF(_payload->>'id','') IS NOT NULL THEN
@@ -182,6 +190,8 @@ BEGIN
   IF (_payload->>'user_id')::uuid=a THEN RAISE EXCEPTION 'self_change_forbidden'; END IF;
   SELECT * INTO m FROM public.staff_members WHERE user_id=(_payload->>'user_id')::uuid;
   IF NOT FOUND OR m.status='revoked' OR m.version IS DISTINCT FROM (_payload->>'version')::bigint THEN RAISE EXCEPTION 'configuration_changed_reload'; END IF;
+  IF (_payload->>'role_id')::uuid='00000000-0000-4000-8000-000000000101'::uuid
+  THEN RAISE EXCEPTION 'bootstrap_invitation_only'; END IF;
   SELECT * INTO r FROM public.staff_roles WHERE id=(_payload->>'role_id')::uuid;
   IF NOT FOUND THEN RAISE EXCEPTION 'invalid_role'; END IF;
   c:=r.category;
@@ -191,7 +201,7 @@ BEGIN
  IF NOT public.staff_permissions_valid(perms,c) THEN RAISE EXCEPTION 'invalid_permissions'; END IF;
  IF c='aprovador_limites' THEN PERFORM public.staff_invite_authorize(); END IF;
  IF _operation='member.permissions' AND NOT (perms <@ r.permissions) THEN RAISE EXCEPTION 'role_permission_ceiling'; END IF;
- IF NOT public.staff_inviter_valid(a) AND NOT public.has_role(a,'admin') AND EXISTS(
+ IF NOT public.staff_inviter_valid(a) AND EXISTS(
   SELECT 1 FROM unnest(perms) p WHERE NOT public.staff_can(p)) THEN RAISE EXCEPTION 'delegation_ceiling'; END IF;
  INSERT INTO public.staff_change_requests(operation,payload,requested_by,reason)
  VALUES(_operation,_payload,a,btrim(_reason)) RETURNING staff_change_requests.id INTO id;
@@ -213,14 +223,14 @@ BEGIN
  -- The initiating account must still have authority when its request is approved.
  IF NOT EXISTS(SELECT 1 FROM public.staff_members x JOIN public.staff_roles y ON y.id=x.role_id
  WHERE x.user_id=q.requested_by AND x.status='active' AND public.staff_permissions_valid(x.permissions,y.category)
- AND x.permissions <@ y.permissions AND 'team.manage'=ANY(x.permissions)) AND NOT (public.has_role(q.requested_by,'admin')
+ AND x.permissions <@ y.permissions AND 'team.manage'=ANY(x.permissions)) AND NOT (public.staff_inviter_valid(q.requested_by)
  AND NOT EXISTS(SELECT 1 FROM public.staff_members x WHERE x.user_id=q.requested_by))
  THEN RAISE EXCEPTION 'requester_no_longer_authorized'; END IF;
  IF EXISTS(SELECT 1 FROM public.staff_members s WHERE s.user_id=q.requested_by AND s.status<>'active')
  THEN RAISE EXCEPTION 'requester_no_longer_authorized'; END IF;
  IF _approve THEN
   SELECT COALESCE(array_agg(v),'{}'::text[]) INTO perms FROM jsonb_array_elements_text(q.payload->'permissions') v;
-  IF NOT public.staff_inviter_valid(q.requested_by) AND NOT public.has_role(q.requested_by,'admin') AND EXISTS(
+  IF NOT public.staff_inviter_valid(q.requested_by) AND EXISTS(
    SELECT 1 FROM unnest(perms) p WHERE NOT EXISTS(SELECT 1 FROM public.staff_members sm
     WHERE sm.user_id=q.requested_by AND p=ANY(sm.permissions))) THEN RAISE EXCEPTION 'delegation_ceiling'; END IF;
   IF q.operation='role.save' THEN
@@ -228,6 +238,8 @@ BEGIN
    IF q.payload->>'category'='aprovador_limites' AND NOT public.staff_inviter_valid(q.requested_by)
    THEN RAISE EXCEPTION 'designated_inviter_only'; END IF;
    target:=NULLIF(q.payload->>'id','')::uuid;
+   IF target IN ('00000000-0000-4000-8000-000000000101'::uuid,'00000000-0000-4000-8000-000000000102'::uuid)
+   THEN RAISE EXCEPTION 'bootstrap_template_immutable'; END IF;
    IF target IS NULL THEN
     INSERT INTO public.staff_roles(name,category,permissions,created_by)
     VALUES(btrim(q.payload->>'name'),q.payload->>'category',perms,q.requested_by) RETURNING * INTO r;
@@ -243,6 +255,8 @@ BEGIN
    END IF;
    new_state:=to_jsonb(r)::text;
   ELSE
+   IF (q.payload->>'role_id')::uuid='00000000-0000-4000-8000-000000000101'::uuid
+   THEN RAISE EXCEPTION 'bootstrap_invitation_only'; END IF;
    target:=(q.payload->>'user_id')::uuid;
    IF target IN (a,q.requested_by) OR public.has_role(target,'admin') THEN RAISE EXCEPTION 'self_or_admin_change_forbidden'; END IF;
    SELECT * INTO m FROM public.staff_members WHERE user_id=target FOR UPDATE;
@@ -268,9 +282,18 @@ BEGIN
  RETURN jsonb_build_object('ok',true,'status',CASE WHEN _approve THEN 'approved' ELSE 'rejected' END);
 END $fn$;
 
+-- Amorçagem explícita: apenas modelos de função, nunca contas ou membros.
+-- O primeiro revisor de equipa recebe team.read + team.approve, SEM acesso financeiro.
+-- O aprovador de limites é distinto e continua por indicar, com limits.review apenas.
+INSERT INTO public.staff_roles(id,name,category,permissions,created_by) VALUES
+ ('00000000-0000-4000-8000-000000000101','Revisor inicial de equipa','gestor',ARRAY['team.read','team.approve'],'ec01cf61-f7cb-438e-a864-2e7020198658'),
+ ('00000000-0000-4000-8000-000000000102','Aprovador exclusivo de limites','aprovador_limites',ARRAY['limits.review'],'ec01cf61-f7cb-438e-a864-2e7020198658');
+-- Um convite explícito do Gestor Geral nomeia uma pessoa independente já verificada.
+-- A aceitação voluntária ativa a função; nunca aprova uma proposta do próprio Gestor.
+-- Após primeira aceitação, esta exceção fecha para sempre, mesmo após revogação.
 CREATE FUNCTION public.admin_invite_staff(_email text,_role_id uuid,_reason text) RETURNS jsonb
 LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $fn$
-DECLARE a uuid; t uuid; r public.staff_roles; i public.staff_invitations; token text; e text;
+DECLARE a uuid; t uuid; r public.staff_roles; i public.staff_invitations; token text; e text; queued bigint; is_bootstrap boolean;
 BEGIN
  a:=public.staff_invite_authorize();
  e:=lower(btrim(_email));
@@ -280,20 +303,42 @@ BEGIN
  IF t=a OR public.has_role(t,'admin') THEN RAISE EXCEPTION 'self_or_admin_invitation_forbidden'; END IF;
  IF EXISTS(SELECT 1 FROM public.staff_members m WHERE m.user_id=t AND m.status<>'revoked')
  THEN RAISE EXCEPTION 'member_already_exists'; END IF;
+ IF EXISTS(SELECT 1 FROM public.staff_invitations x WHERE x.email=e AND x.status='accepted')
+ THEN RAISE EXCEPTION 'accepted_invitation_immutable'; END IF;
  SELECT * INTO r FROM public.staff_roles WHERE id=_role_id;
  IF NOT FOUND OR NOT public.staff_permissions_valid(r.permissions,r.category) THEN RAISE EXCEPTION 'invalid_role'; END IF;
+ is_bootstrap:=r.id='00000000-0000-4000-8000-000000000101'::uuid;
+ IF is_bootstrap THEN
+  IF t IS NULL OR NOT EXISTS(SELECT 1 FROM auth.users u WHERE u.id=t AND u.email_confirmed_at IS NOT NULL)
+  THEN RAISE EXCEPTION 'verified_bootstrap_reviewer_required'; END IF;
+  IF EXISTS(SELECT 1 FROM public.staff_invitations x WHERE x.bootstrap AND x.status='accepted')
+  THEN RAISE EXCEPTION 'bootstrap_permanently_closed'; END IF;
+  IF EXISTS(SELECT 1 FROM public.staff_invitations x WHERE x.bootstrap AND x.status='pending' AND x.email<>e)
+  THEN RAISE EXCEPTION 'bootstrap_nomination_pending'; END IF;
+ END IF;
  token:=encode(extensions.gen_random_bytes(32),'hex');
- INSERT INTO public.staff_invitations(email,role_id,role_version,permissions,invited_by,token_hash,expires_at)
- VALUES(e,r.id,r.version,r.permissions,a,extensions.digest(token,'sha256'),clock_timestamp()+interval '7 days')
- ON CONFLICT(email) DO UPDATE SET role_id=EXCLUDED.role_id,role_version=EXCLUDED.role_version,
+ INSERT INTO public.staff_invitations(email,role_id,role_version,permissions,invited_by,token_hash,expires_at,bootstrap)
+ VALUES(e,r.id,r.version,r.permissions,a,extensions.digest(token,'sha256'),clock_timestamp()+interval '7 days',is_bootstrap)
+ ON CONFLICT(email) DO UPDATE SET bootstrap=EXCLUDED.bootstrap,role_id=EXCLUDED.role_id,role_version=EXCLUDED.role_version,
  permissions=EXCLUDED.permissions,invited_by=a,token_hash=EXCLUDED.token_hash,expires_at=EXCLUDED.expires_at,
  status='pending',delivery='not_queued',accepted_by=NULL,accepted_at=NULL,
  version=staff_invitations.version+1,updated_at=clock_timestamp() RETURNING * INTO i;
  PERFORM public.fin_audit('team.invited','staff_members',i.id::text,NULL,
  (to_jsonb(i)-'token_hash')::text,'ok',NULL,jsonb_build_object('reason',_reason));
- -- Token devolvido uma vez ao chamador autorizado; o wrapper servidor não deve
- -- incluí-lo na resposta ao browser nem em logs. A RPC direta continua disponível a Gestor 1.
- RETURN jsonb_build_object('invitation_id',i.id,'token',token,'version',i.version,'expires_at',i.expires_at);
+ -- Geração e fila ficam na mesma transação do servidor da base, sem token em RPC.
+ -- Reutiliza enqueue_email; não usa wrapper ainda inexistente nem prova entrega real.
+ queued:=public.enqueue_email('transactional_emails',jsonb_build_object(
+  'message_id',gen_random_uuid()::text,'to',i.email,
+  'from','Live Teká <noreply@livemarketplece.live>','sender_domain','notify.livemarketplece.live',
+  'subject','Convite para a equipa Live Teká','purpose','transactional','label','staff_invitation',
+  'idempotency_key','staff-invite:'||i.id||':'||i.version,
+  'html','<p>Convite para a equipa Live Teká.</p><p><a href="https://www.livemarketplece.live/convite#token='||token||'">Aceitar convite</a></p>',
+  'text','Convite Live Teká: https://www.livemarketplece.live/convite#token='||token,
+  'queued_at',clock_timestamp()));
+ IF queued IS NULL THEN RAISE EXCEPTION 'invitation_queue_failed'; END IF;
+ PERFORM public.staff_invitation_delivery(i.id,i.version,'queued');
+ RETURN jsonb_build_object('ok',true,'invitation_id',i.id,'version',i.version,
+  'expires_at',i.expires_at,'delivery','queued');
 END $fn$;
 -- _user é o UUID do convite, não um UUID fictício de utilizador sem conta.
 CREATE FUNCTION public.staff_invitation_recipient(_user uuid,_token text) RETURNS text
@@ -346,6 +391,8 @@ BEGIN
  SELECT * INTO i FROM public.staff_invitations WHERE email=e AND status='pending' FOR UPDATE;
  IF NOT FOUND OR i.invited_by=a OR i.expires_at<=clock_timestamp() OR i.token_hash IS NULL
  OR i.token_hash<>extensions.digest(_token,'sha256') THEN RAISE EXCEPTION 'invalid_invitation'; END IF;
+ IF i.bootstrap AND EXISTS(SELECT 1 FROM public.staff_invitations x WHERE x.bootstrap AND x.status='accepted')
+ THEN RAISE EXCEPTION 'bootstrap_permanently_closed'; END IF;
  IF NOT public.staff_inviter_valid(i.invited_by) THEN RAISE EXCEPTION 'inviter_no_longer_authorized'; END IF;
  SELECT * INTO r FROM public.staff_roles WHERE id=i.role_id;
  IF NOT FOUND OR r.version<>i.role_version OR r.permissions IS DISTINCT FROM i.permissions
@@ -395,7 +442,7 @@ REVOKE ALL ON FUNCTION public.admin_request_staff_change(text,jsonb,text),public
 public.admin_invite_staff(text,uuid,text),public.staff_invitation_recipient(uuid,text),public.staff_invitation_delivery(uuid,bigint,text),
 public.admin_revoke_staff_invitation(uuid,bigint,text),public.accept_staff_invite(text),public.admin_set_staff_status(uuid,text,bigint,text) FROM PUBLIC,anon,authenticated,service_role;
 GRANT EXECUTE ON FUNCTION public.admin_request_staff_change(text,jsonb,text),public.admin_review_staff_change(uuid,boolean,text),
-public.admin_invite_staff(text,uuid,text),public.staff_invitation_recipient(uuid,text),public.staff_invitation_delivery(uuid,bigint,text),
+public.admin_invite_staff(text,uuid,text),
 public.admin_revoke_staff_invitation(uuid,bigint,text),public.accept_staff_invite(text),public.admin_set_staff_status(uuid,text,bigint,text) TO authenticated;
 CREATE TRIGGER staff_members_no_truncate BEFORE TRUNCATE ON public.staff_members FOR EACH STATEMENT EXECUTE FUNCTION public.block_mutation();
 CREATE TRIGGER staff_roles_no_truncate BEFORE TRUNCATE ON public.staff_roles FOR EACH STATEMENT EXECUTE FUNCTION public.block_mutation();
@@ -438,12 +485,11 @@ CREATE INDEX staff_changes_review_date_idx ON public.staff_change_requests(revie
 REVOKE INSERT,UPDATE,DELETE,TRUNCATE ON public.staff_roles,public.staff_members,public.staff_invitations,
  public.staff_change_requests FROM PUBLIC,anon,authenticated,service_role;
 -- A role de serviço não representa um aprovador humano nem pode editar propostas diretamente.
--- Contenção da auditoria existente (UPDATE/DELETE já bloqueados pelo trigger atual).
-REVOKE INSERT,UPDATE,DELETE,TRUNCATE ON public.financial_audit_log FROM PUBLIC,anon,authenticated,service_role;
+-- Auditoria existente: NÃO mudar ACL, RLS ou fin_audit de outros módulos.
+-- Escritores existentes continuam intactos; não revogar INSERT da role de serviço.
+-- UPDATE/DELETE mantêm o trigger existente. Bloqueio adicional de TRUNCATE apenas.
 CREATE TRIGGER financial_audit_no_truncate BEFORE TRUNCATE ON public.financial_audit_log
  FOR EACH STATEMENT EXECUTE FUNCTION public.block_mutation();
--- Nenhum INSERT de contas, membros, funções ou aprovadores é incluído.
--- Bootstrap de funções/equipa exige dois indivíduos já autorizados; não autoatribuir team.approve.
--- Envios reutilizam dispatch existente, mas o wrapper autenticado deverá manter o token no servidor.
--- admin_invite_staff devolve o token só ao chamador designado: RPC acessível pelo browser também.
--- Não afirmar que o token fica só no servidor antes do wrapper e da restrição de execução aprovados.
+-- Nenhuma conta/membro/aprovador é criado. Apenas dois modelos explícitos de função.
+-- Tokens só existem em memória e no payload privado da fila até envio; tabela guarda hash.
+-- Não afirmar entrega, wrapper implementado ou /convite funcional: integração pendente.
