@@ -84,9 +84,9 @@ describe('M2 reviewed source safeguards — not database validation', () => {
   });
   it('never returns token or queue payload from the browser-accessible invitation RPC', () => {
     const returns = inviter.match(/RETURN\s+jsonb_build_object\([\s\S]*?\);/g);
-    expect(returns).toHaveLength(1);
-    expect(returns?.[0]).not.toMatch(/'token'|token,|'payload'|'html'|'text'/);
-    expect(returns?.[0]).toContain("'delivery','queued'");
+    expect(returns).toHaveLength(2);
+    for (const response of returns ?? []) expect(response).not.toMatch(/'token'|token,|'payload'|'html'|'text'/);
+    expect(returns?.[1]).toContain("'delivery','queued'");
   });
   it('uses the existing transactional queue and fails if enqueue is not confirmed', () => {
     expect(inviter).toContain("public.enqueue_email('transactional_emails'");
@@ -104,6 +104,18 @@ describe('M2 reviewed source safeguards — not database validation', () => {
     expect(accept).toContain('i.expires_at<=clock_timestamp()');
     expect(accept).toContain("i.token_hash<>extensions.digest(_token,'sha256')");
     expect(accept).toContain("status='accepted',token_hash=NULL,accepted_by=a");
+  });
+  it('pins existing-account invitations to the nominated UUID, not only the email', () => {
+    expect(inviter).toContain('bootstrap,nominated_user_id)');
+    expect(inviter).toContain("interval '7 days',is_bootstrap,t)");
+    expect(accept).toContain('i.nominated_user_id IS DISTINCT FROM a');
+    expect(accept).toContain('invitation_identity_mismatch');
+  });
+  it('refuses suppressed or unsubscribed recipients before generating the invitation token', () => {
+    expect(inviter).toContain('public.suppressed_emails se WHERE se.email=e');
+    expect(inviter).toContain('ut.email=e AND ut.used_at IS NOT NULL');
+    expect(inviter.indexOf("'reason','email_suppressed'")).toBeLessThan(inviter.indexOf('token:=encode'));
+    expect(inviter).toContain("'unsubscribe_token',unsubscribe_token");
   });
   it('rejects invitation acceptance after role changes or issuer revocation', () => {
     expect(accept).toContain('r.version<>i.role_version');

@@ -88,11 +88,16 @@ BEGIN
 END
 $$;
 
--- Capture locale du transport, jamais un fournisseur de mail ou preuve de livraison.
+-- Captura local do transporte, nunca fornecedor de email ou prova de entrega.
 CREATE TABLE public.local_email_queue(id bigserial PRIMARY KEY,queue_name text,payload jsonb);
 REVOKE ALL ON public.local_email_queue FROM PUBLIC,anon,authenticated,service_role;
 CREATE FUNCTION public.enqueue_email(queue_name text,payload jsonb) RETURNS bigint
 LANGUAGE sql SECURITY DEFINER SET search_path=public AS $$
- INSERT INTO public.local_email_queue(queue_name,payload) VALUES(queue_name,payload) RETURNING id
+ INSERT INTO public.local_email_queue(queue_name,payload) VALUES($1,$2) RETURNING id
 $$;
 REVOKE ALL ON FUNCTION public.enqueue_email(text,jsonb) FROM PUBLIC,anon,authenticated,service_role;
+
+-- Dependências locais de supressão; nenhuma mensagem real é enviada nesta fixture.
+CREATE TABLE public.suppressed_emails(id uuid DEFAULT gen_random_uuid(),email text PRIMARY KEY);
+CREATE TABLE public.email_unsubscribe_tokens(email text PRIMARY KEY,token text NOT NULL,used_at timestamptz);
+REVOKE ALL ON public.suppressed_emails,public.email_unsubscribe_tokens FROM PUBLIC,anon,authenticated,service_role;

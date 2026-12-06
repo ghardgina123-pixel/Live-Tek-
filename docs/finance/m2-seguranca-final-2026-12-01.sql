@@ -1,5 +1,5 @@
 -- LIVE TEKÁ M2 — equipa operacional sobre autenticação e auditoria existentes.
--- REVISÃO CONSOLIDADA 05/12/2026. NÃO APLICADO. Substitui a integração revisada anterior.
+-- REVISÃO CONSOLIDADA 06/12/2026. NÃO APLICADO. Substitui a integração revisada anterior.
 -- Não contém BEGIN/COMMIT: a ferramenta de migração controla a transação.
 -- A tentativa anterior foi cancelada antes de execução. Nenhuma migração autorizada nesta fase.
 -- Não modifica user_roles, não cria gestores raiz ou autenticação paralela.
@@ -12,6 +12,7 @@ BEGIN
  OR to_regprocedure('public.fin_audit(text,text,text,text,text,text,text,jsonb)') IS NULL
  THEN RAISE EXCEPTION 'existing_roles_audit_required'; END IF;
  IF to_regprocedure('public.enqueue_email(text,jsonb)') IS NULL
+ OR to_regclass('public.suppressed_emails') IS NULL OR to_regclass('public.email_unsubscribe_tokens') IS NULL
  THEN RAISE EXCEPTION 'existing_email_queue_required'; END IF;
  IF NOT EXISTS(SELECT 1 FROM pg_roles WHERE rolname='postgres' AND rolbypassrls)
  THEN RAISE EXCEPTION 'verified_function_owner_required'; END IF;
@@ -143,7 +144,7 @@ CREATE TABLE public.staff_invitations (
  id uuid PRIMARY KEY DEFAULT gen_random_uuid(), email text NOT NULL UNIQUE,
  role_id uuid NOT NULL REFERENCES public.staff_roles(id), role_version bigint NOT NULL,
  permissions text[] NOT NULL, invited_by uuid NOT NULL, token_hash bytea,
- bootstrap boolean NOT NULL DEFAULT false,
+ bootstrap boolean NOT NULL DEFAULT false, nominated_user_id uuid,
  expires_at timestamptz NOT NULL, version bigint NOT NULL DEFAULT 1,
  status text NOT NULL DEFAULT 'pending' CHECK(status IN ('pending','accepted','revoked')),
  delivery text NOT NULL DEFAULT 'not_queued' CHECK(delivery IN ('not_queued','queued','failed','suppressed')),
@@ -151,7 +152,7 @@ CREATE TABLE public.staff_invitations (
  updated_at timestamptz NOT NULL DEFAULT clock_timestamp(),
  CHECK(email=lower(btrim(email)))
 );
-GRANT SELECT(id,email,bootstrap,role_id,role_version,permissions,invited_by,expires_at,version,status,delivery,
+GRANT SELECT(id,email,bootstrap,nominated_user_id,role_id,role_version,permissions,invited_by,expires_at,version,status,delivery,
  accepted_by,accepted_at,created_at,updated_at) ON public.staff_invitations TO authenticated;
 GRANT ALL ON public.staff_invitations TO service_role;
 ALTER TABLE public.staff_invitations ENABLE ROW LEVEL SECURITY;
@@ -293,12 +294,20 @@ INSERT INTO public.staff_roles(id,name,category,permissions,created_by) VALUES
 -- Após primeira aceitação, esta exceção fecha para sempre, mesmo após revogação.
 CREATE FUNCTION public.admin_invite_staff(_email text,_role_id uuid,_reason text) RETURNS jsonb
 LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $fn$
-DECLARE a uuid; t uuid; r public.staff_roles; i public.staff_invitations; token text; e text; queued bigint; is_bootstrap boolean;
+DECLARE a uuid; t uuid; r public.staff_roles; i public.staff_invitations; token text; e text; queued bigint; is_bootstrap boolean; unsubscribe_token text;
 BEGIN
  a:=public.staff_invite_authorize();
  e:=lower(btrim(_email));
  IF e IS NULL OR length(e)>254 OR e !~ '^[^[:space:]@]+@[^[:space:]@]+[.][^[:space:]@]+$'
  OR _reason IS NULL OR length(btrim(_reason))<3 OR length(_reason)>2000 THEN RAISE EXCEPTION 'invalid_invitation'; END IF;
+ -- Mesmas recusas de supressão/cancelamento do dispatch existente, antes do token.
+ IF EXISTS(SELECT 1 FROM public.suppressed_emails se WHERE se.email=e)
+ OR EXISTS(SELECT 1 FROM public.email_unsubscribe_tokens ut WHERE ut.email=e AND ut.used_at IS NOT NULL)
+ THEN
+  PERFORM public.fin_audit('team.invitation.suppressed','staff_members',NULL,NULL,NULL,
+   'refused:email_suppressed',NULL,jsonb_build_object('reason',_reason));
+  RETURN jsonb_build_object('ok',false,'reason','email_suppressed');
+ END IF;
  SELECT u.id INTO t FROM auth.users u WHERE lower(btrim(u.email))=e;
  IF t=a OR public.has_role(t,'admin') THEN RAISE EXCEPTION 'self_or_admin_invitation_forbidden'; END IF;
  IF EXISTS(SELECT 1 FROM public.staff_members m WHERE m.user_id=t AND m.status<>'revoked')
@@ -317,9 +326,9 @@ BEGIN
   THEN RAISE EXCEPTION 'bootstrap_nomination_pending'; END IF;
  END IF;
  token:=encode(extensions.gen_random_bytes(32),'hex');
- INSERT INTO public.staff_invitations(email,role_id,role_version,permissions,invited_by,token_hash,expires_at,bootstrap)
- VALUES(e,r.id,r.version,r.permissions,a,extensions.digest(token,'sha256'),clock_timestamp()+interval '7 days',is_bootstrap)
- ON CONFLICT(email) DO UPDATE SET bootstrap=EXCLUDED.bootstrap,role_id=EXCLUDED.role_id,role_version=EXCLUDED.role_version,
+ INSERT INTO public.staff_invitations(email,role_id,role_version,permissions,invited_by,token_hash,expires_at,bootstrap,nominated_user_id)
+ VALUES(e,r.id,r.version,r.permissions,a,extensions.digest(token,'sha256'),clock_timestamp()+interval '7 days',is_bootstrap,t)
+ ON CONFLICT(email) DO UPDATE SET nominated_user_id=EXCLUDED.nominated_user_id,bootstrap=EXCLUDED.bootstrap,role_id=EXCLUDED.role_id,role_version=EXCLUDED.role_version,
  permissions=EXCLUDED.permissions,invited_by=a,token_hash=EXCLUDED.token_hash,expires_at=EXCLUDED.expires_at,
  status='pending',delivery='not_queued',accepted_by=NULL,accepted_at=NULL,
  version=staff_invitations.version+1,updated_at=clock_timestamp() RETURNING * INTO i;
@@ -327,9 +336,17 @@ BEGIN
  (to_jsonb(i)-'token_hash')::text,'ok',NULL,jsonb_build_object('reason',_reason));
  -- Geração e fila ficam na mesma transação do servidor da base, sem token em RPC.
  -- Reutiliza enqueue_email; não usa wrapper ainda inexistente nem prova entrega real.
+ SELECT ut.token INTO unsubscribe_token FROM public.email_unsubscribe_tokens ut WHERE ut.email=e AND ut.used_at IS NULL;
+ IF unsubscribe_token IS NULL THEN
+  INSERT INTO public.email_unsubscribe_tokens(email,token)
+  VALUES(e,encode(extensions.gen_random_bytes(32),'hex')) ON CONFLICT(email) DO NOTHING;
+  SELECT ut.token INTO unsubscribe_token FROM public.email_unsubscribe_tokens ut WHERE ut.email=e AND ut.used_at IS NULL;
+ END IF;
+ IF unsubscribe_token IS NULL THEN RAISE EXCEPTION 'unsubscribe_status_changed'; END IF;
  queued:=public.enqueue_email('transactional_emails',jsonb_build_object(
   'message_id',gen_random_uuid()::text,'to',i.email,
   'from','Live Teká <noreply@livemarketplece.live>','sender_domain','notify.livemarketplece.live',
+  'unsubscribe_token',unsubscribe_token,
   'subject','Convite para a equipa Live Teká','purpose','transactional','label','staff_invitation',
   'idempotency_key','staff-invite:'||i.id||':'||i.version,
   'html','<p>Convite para a equipa Live Teká.</p><p><a href="https://www.livemarketplece.live/convite#token='||token||'">Aceitar convite</a></p>',
@@ -391,6 +408,8 @@ BEGIN
  SELECT * INTO i FROM public.staff_invitations WHERE email=e AND status='pending' FOR UPDATE;
  IF NOT FOUND OR i.invited_by=a OR i.expires_at<=clock_timestamp() OR i.token_hash IS NULL
  OR i.token_hash<>extensions.digest(_token,'sha256') THEN RAISE EXCEPTION 'invalid_invitation'; END IF;
+ IF i.nominated_user_id IS NOT NULL AND i.nominated_user_id IS DISTINCT FROM a
+ THEN RAISE EXCEPTION 'invitation_identity_mismatch'; END IF;
  IF i.bootstrap AND EXISTS(SELECT 1 FROM public.staff_invitations x WHERE x.bootstrap AND x.status='accepted')
  THEN RAISE EXCEPTION 'bootstrap_permanently_closed'; END IF;
  IF NOT public.staff_inviter_valid(i.invited_by) THEN RAISE EXCEPTION 'inviter_no_longer_authorized'; END IF;
@@ -491,5 +510,7 @@ REVOKE INSERT,UPDATE,DELETE,TRUNCATE ON public.staff_roles,public.staff_members,
 CREATE TRIGGER financial_audit_no_truncate BEFORE TRUNCATE ON public.financial_audit_log
  FOR EACH STATEMENT EXECUTE FUNCTION public.block_mutation();
 -- Nenhuma conta/membro/aprovador é criado. Apenas dois modelos explícitos de função.
--- Tokens só existem em memória e no payload privado da fila até envio; tabela guarda hash.
+-- Tabela de convites guarda só hash; payload privado da fila/DLQ contém o link.
+-- Não guardar esse payload em logs ou devolvê-lo ao browser. A retenção da DLQ existente
+-- não é modificada nesta proposta; tokens revogados/usados/expirados são recusados.
 -- Não afirmar entrega, wrapper implementado ou /convite funcional: integração pendente.

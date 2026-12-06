@@ -1,6 +1,8 @@
 # Roadmap
 
-- [ ] Pedido 04/12: NÃO aplicar M2/M1. Corrigir e entregar o SQL M2 completo: bootstrap sem aprovador prévio, tokens apenas no servidor, privilégios mínimos sem admin genérico, categoria correta e auditoria preservada; rever RPC/RLS/triggers/grants e testar isoladamente. Aguardar nova revisão e autorização expressa. As duas chamadas de migração foram canceladas antes da execução; a base real não recebeu M2/M1.
+- [x] Pedido 04/12 retomado: M2 completo corrigido e relatório entregue para revisão; bootstrap de equipa sem aprovador prévio, identidade vinculada, tokens internos, supressão de emails e auditoria preservada. 29 verificações de conteúdo aprovadas; sintaxe de 68 instruções e 15 definições analisada sem executar SQL. 16 testes de integração NÃO executados. Nenhum SQL/dado real alterado.
+- [ ] M2 corrigido: aguarda nova revisão/autorização expressa, autorização para ensaio descartável e integração da página /convite/envio real; primeiro revisor de equipa e aprovador de limites independentes ainda não indicados.
+- [ ] Compatibilidade M1: revisão independente encontrou revogação de INSERT da auditoria e mudança de acesso em M1; M1 não foi alterado nem aplicado nesta correção exclusiva de M2. Rever antes de qualquer aplicação conjunta.
 - [x] Pedido 01/12: SQL final M1/M2 e contenção de planos preparados sem aplicar; dupla autorização restrita, convites exclusivos, propostas imutáveis e cálculos por categoria preservados; 19 testes M1/M2/planos e 15 de Checkout aprovados; relatório em docs/finance/relatorio-final-m1-m2-checkout-2026-12-03.md. Nenhum dado real ou pagamento alterado.
 - [ ] Aprovador independente: fica sem atribuição automática e será adicionado manualmente pelo utilizador. Manter apenas o email do Gestor Geral `antoniogarciagarcia375@gmail.com`; alterações de limites continuam bloqueadas até existir outra pessoa verificada, e o Gestor Geral nunca aprova as próprias propostas.
 
