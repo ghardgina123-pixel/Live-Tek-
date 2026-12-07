@@ -58,6 +58,7 @@ import { Route as AuthenticatedAdminFinanceiroRouteImport } from './routes/_auth
 import { Route as AuthenticatedAdminImobiliariasRouteImport } from './routes/_authenticated/admin.imobiliarias'
 import { Route as AuthenticatedAdminLimitesRouteImport } from './routes/_authenticated/admin.limites'
 import { Route as AuthenticatedAdminLojasRouteImport } from './routes/_authenticated/admin.lojas'
+import { Route as AuthenticatedAdminMetricasRouteImport } from './routes/_authenticated/admin.metricas'
 import { Route as AuthenticatedAdminSubscricoesRouteImport } from './routes/_authenticated/admin.subscricoes'
 import { Route as AuthenticatedAdminTarifarioRouteImport } from './routes/_authenticated/admin.tarifario'
 import { Route as AuthenticatedEntregadorIndexRouteImport } from './routes/_authenticated/entregador.index'
@@ -335,6 +336,12 @@ const AuthenticatedAdminLojasRoute = AuthenticatedAdminLojasRouteImport.update({
   path: '/admin/lojas',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedAdminMetricasRoute =
+  AuthenticatedAdminMetricasRouteImport.update({
+    id: '/admin/metricas',
+    path: '/admin/metricas',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAdminSubscricoesRoute =
   AuthenticatedAdminSubscricoesRouteImport.update({
     id: '/admin/subscricoes',
@@ -512,6 +519,7 @@ export interface FileRoutesByFullPath {
   '/admin/imobiliarias': typeof AuthenticatedAdminImobiliariasRoute
   '/admin/limites': typeof AuthenticatedAdminLimitesRoute
   '/admin/lojas': typeof AuthenticatedAdminLojasRoute
+  '/admin/metricas': typeof AuthenticatedAdminMetricasRoute
   '/admin/subscricoes': typeof AuthenticatedAdminSubscricoesRoute
   '/admin/tarifario': typeof AuthenticatedAdminTarifarioRoute
   '/entregador/$deliveryId': typeof AuthenticatedEntregadorDeliveryIdRoute
@@ -583,6 +591,7 @@ export interface FileRoutesByTo {
   '/admin/imobiliarias': typeof AuthenticatedAdminImobiliariasRoute
   '/admin/limites': typeof AuthenticatedAdminLimitesRoute
   '/admin/lojas': typeof AuthenticatedAdminLojasRoute
+  '/admin/metricas': typeof AuthenticatedAdminMetricasRoute
   '/admin/subscricoes': typeof AuthenticatedAdminSubscricoesRoute
   '/admin/tarifario': typeof AuthenticatedAdminTarifarioRoute
   '/entregador/$deliveryId': typeof AuthenticatedEntregadorDeliveryIdRoute
@@ -657,6 +666,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/imobiliarias': typeof AuthenticatedAdminImobiliariasRoute
   '/_authenticated/admin/limites': typeof AuthenticatedAdminLimitesRoute
   '/_authenticated/admin/lojas': typeof AuthenticatedAdminLojasRoute
+  '/_authenticated/admin/metricas': typeof AuthenticatedAdminMetricasRoute
   '/_authenticated/admin/subscricoes': typeof AuthenticatedAdminSubscricoesRoute
   '/_authenticated/admin/tarifario': typeof AuthenticatedAdminTarifarioRoute
   '/_authenticated/entregador/$deliveryId': typeof AuthenticatedEntregadorDeliveryIdRoute
@@ -731,6 +741,7 @@ export interface FileRouteTypes {
     | '/admin/imobiliarias'
     | '/admin/limites'
     | '/admin/lojas'
+    | '/admin/metricas'
     | '/admin/subscricoes'
     | '/admin/tarifario'
     | '/entregador/$deliveryId'
@@ -802,6 +813,7 @@ export interface FileRouteTypes {
     | '/admin/imobiliarias'
     | '/admin/limites'
     | '/admin/lojas'
+    | '/admin/metricas'
     | '/admin/subscricoes'
     | '/admin/tarifario'
     | '/entregador/$deliveryId'
@@ -875,6 +887,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/imobiliarias'
     | '/_authenticated/admin/limites'
     | '/_authenticated/admin/lojas'
+    | '/_authenticated/admin/metricas'
     | '/_authenticated/admin/subscricoes'
     | '/_authenticated/admin/tarifario'
     | '/_authenticated/entregador/$deliveryId'
@@ -1285,6 +1298,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminLojasRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin/metricas': {
+      id: '/_authenticated/admin/metricas'
+      path: '/admin/metricas'
+      fullPath: '/admin/metricas'
+      preLoaderRoute: typeof AuthenticatedAdminMetricasRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/admin/subscricoes': {
       id: '/_authenticated/admin/subscricoes'
       path: '/admin/subscricoes'
@@ -1487,6 +1507,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminImobiliariasRoute: typeof AuthenticatedAdminImobiliariasRoute
   AuthenticatedAdminLimitesRoute: typeof AuthenticatedAdminLimitesRoute
   AuthenticatedAdminLojasRoute: typeof AuthenticatedAdminLojasRoute
+  AuthenticatedAdminMetricasRoute: typeof AuthenticatedAdminMetricasRoute
   AuthenticatedAdminSubscricoesRoute: typeof AuthenticatedAdminSubscricoesRoute
   AuthenticatedAdminTarifarioRoute: typeof AuthenticatedAdminTarifarioRoute
   AuthenticatedEntregadorDeliveryIdRoute: typeof AuthenticatedEntregadorDeliveryIdRoute
@@ -1515,6 +1536,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminImobiliariasRoute: AuthenticatedAdminImobiliariasRoute,
   AuthenticatedAdminLimitesRoute: AuthenticatedAdminLimitesRoute,
   AuthenticatedAdminLojasRoute: AuthenticatedAdminLojasRoute,
+  AuthenticatedAdminMetricasRoute: AuthenticatedAdminMetricasRoute,
   AuthenticatedAdminSubscricoesRoute: AuthenticatedAdminSubscricoesRoute,
   AuthenticatedAdminTarifarioRoute: AuthenticatedAdminTarifarioRoute,
   AuthenticatedEntregadorDeliveryIdRoute:

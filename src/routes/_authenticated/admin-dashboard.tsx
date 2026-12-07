@@ -2,12 +2,13 @@ import { brandMeta } from "@/lib/brand-meta";
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { PanelErrorBoundary } from "@/components/PanelErrorBoundary";
 import { useEffect, useState } from "react";
-import { ArrowLeft, Store as StoreIcon, Home as HomeIcon, Building2, CheckCircle2, XCircle, Loader2, UserPlus, Sparkles, Crown, Wallet } from "lucide-react";
+import { ArrowLeft, Store as StoreIcon, Home as HomeIcon, Building2, CheckCircle2, XCircle, Loader2, UserPlus, Sparkles, Crown, Wallet, BarChart3 } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
+import { metricsFilters } from "@/lib/operational-metrics.schemas";
 
 export const Route = createFileRoute("/_authenticated/admin-dashboard")({
   head: () => ({ meta: brandMeta([{ title: "Admin · Painel — Live Teká" }]) }),
@@ -37,6 +38,7 @@ function AdminHub() {
       </header>
 
       <div className="cv-auto px-5 py-4 space-y-3">
+        <Button variant="outline" asChild className="h-auto w-full justify-start gap-3 whitespace-normal py-4"><Link to="/admin/metricas" search={metricsFilters.parse({})}><BarChart3 className="shrink-0 text-primary" /><span>Métricas e indicadores</span></Link></Button>
         <Button variant="outline" asChild className="h-auto w-full justify-start gap-3 whitespace-normal py-4"><Link to="/admin/beneficiarios"><Wallet className="shrink-0 text-primary" /><span>Beneficiários e dados bancários</span></Link></Button>
         <Button variant="outline" asChild className="h-auto w-full justify-start gap-3 whitespace-normal py-4"><Link to="/admin/auditoria"><Wallet className="shrink-0 text-primary" /><span>Auditoria financeira</span></Link></Button>
         <Button variant="outline" asChild className="h-auto w-full justify-start gap-3 whitespace-normal py-4"><Link to="/admin/equipa"><UserPlus className="shrink-0 text-primary" /><span>Gestão de Equipa</span></Link></Button>

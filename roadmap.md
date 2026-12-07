@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Pedido 07/12 métricas reais: reutilizar painel, conferir fontes/estados/permissões, ligar indicadores e filtros ao servidor, comparar totais com origem, testar consulta e publicar; sem criar operações fictícias.
+
 - [x] Pedido 07/12 Conjunto 3: migrações 0020/0021 aplicadas, consulta e auditoria reais no painel; 29 testes SQL isolados e 15 validações/regressões aprovados; Gestor Geral e recusa sem permissão verificados, computador/telemóvel sem overflow; publicação solicitada e relatório consolidado entregue.
 
 - [x] Pedido 07/12: M2, M1 e separação de leitura aplicados (0017–0019); painel funcional e /convite ligados; 74 testes M2 e 20 testes conjuntos aprovados em bases descartáveis; Gestor Geral e recusa sem permissão verificados no navegador; 10.000/200.000 AOA inalterados, sem membros, convites ou propostas fictícias.
@@ -87,4 +89,4 @@
 - [x] Corrigir o chat do estúdio: sem texto vazio sobre o vídeo, caixa fixa em baixo, texto digitado branco.
 
 - [x] Pedido 07/12 alertas bancários: migração 0022 aplicada; 24 testes PostgreSQL descartáveis + 9 verificações/regressões aprovados; cinco consultas reais justificadas geraram dois alertas/notificações; Gestor Geral, recusa de outra identidade e telemóvel verificados, sem movimentos financeiros. Relatório consolidado entregue.
-- [ ] Publicação dos alertas: solicitada/agendada; aguarda confirmação externa de conclusão do pacote atualizado no domínio oficial.
+- [x] Publicação dos alertas: conclusão confirmada pela plataforma às 13:21 UTC de 07/12; pacote atualizado publicado no domínio oficial.

@@ -1,0 +1,52 @@
+import { readFileSync } from 'node:fs';
+import postgres from 'postgres';
+import { afterAll,beforeAll,describe,expect,it } from 'vitest';
+const enabled=process.env['METRICS_LOCAL_TEST']==='1';
+const db=postgres({host:'/tmp/liveteka-metrics-isolated/socket',port:55447,user:'postgres',max:1});
+const manager='ec01cf61-f7cb-438e-a864-2e7020198658';
+const outsider='00000000-0000-4000-8000-000000000006';
+const store='00000000-0000-4000-8000-000000000201';
+const country='00000000-0000-4000-8000-000000000301';
+const province='00000000-0000-4000-8000-000000000302';
+async function metrics(filters:Record<string,unknown>={}) {
+ const [row]=await db`select admin_operational_metrics(${db.json({from:'2020-01-01',to:'2030-01-01',granularity:'year',...filters})}) result`;
+ return row?.['result'];
+}
+describe.skipIf(!enabled)('Real metrics SQL in disposable PostgreSQL',()=>{
+ beforeAll(async()=>{
+  await db.unsafe(readFileSync('src/lib/__tests__/fixtures/m1-m2-security.sql','utf8'));
+  await db.unsafe(readFileSync('docs/finance/m2-seguranca-final-2026-12-01.sql','utf8'));
+  await db.unsafe(readFileSync('src/lib/__tests__/fixtures/operational-metrics.sql','utf8'));
+  await db.unsafe(readFileSync('docs/metrics/operational-metrics.sql','utf8'));
+  await db`select set_config('test.uid',${manager},false)`;
+  await db`insert into profiles(id,display_name,created_at,last_seen_at) values(${manager},'LOCAL MANAGER',now(),now()),(${outsider},'LOCAL SELLER',now(),null)`;
+  await db`insert into countries(id,code,name) values(${country},'AO','Angola')`;
+  await db`insert into provinces(id,name,country_id) values(${province},'LOCAL PROVINCE',${country})`;
+  await db`insert into stores(id,owner_id,name,partner_type,status,country_id,province_id,is_suspended) values(${store},${outsider},'LOCAL STORE','retail','active',${country},${province},false),('00000000-0000-4000-8000-000000000202',${outsider},'LOCAL SECOND','retail','active',${country},${province},false)`;
+  await db`insert into orders(id,store_id,status,total_aoa,paid_at) values('00000000-0000-4000-8000-000000000401',${store},'delivered',50000,now()),('00000000-0000-4000-8000-000000000402',${store},'pending',20000,null),('00000000-0000-4000-8000-000000000403',${store},'cancelled',30000,now()),('00000000-0000-4000-8000-000000000404',${store},'paid',90000,now())`;
+  await db`insert into payment_intents(id,order_id,status,amount_aoa,verified_at,verified_source) values('00000000-0000-4000-8000-000000000501','00000000-0000-4000-8000-000000000401','paid',50000,now(),'multicaixa_express_webhook'),('00000000-0000-4000-8000-000000000502','00000000-0000-4000-8000-000000000401','paid',50000,now(),'multicaixa_express_webhook'),('00000000-0000-4000-8000-000000000503','00000000-0000-4000-8000-000000000403','paid',30000,now(),'multicaixa_express_webhook'),('00000000-0000-4000-8000-000000000504','00000000-0000-4000-8000-000000000404','paid',90000,now(),'local_fake')`;
+  await db`insert into ledger_entries(id,store_id,order_id,kind,currency,commission_aoa,status) values('00000000-0000-4000-8000-000000000601',${store},'00000000-0000-4000-8000-000000000401','sale_credit','AOA',5000,'pending'),('00000000-0000-4000-8000-000000000602',${store},'00000000-0000-4000-8000-000000000401','release','AOA',5000,'released')`;
+  await db`insert into store_subscriptions(id,store_id,plan,status,expires_at) values('00000000-0000-4000-8000-000000000701',${store},'premium','active',now()+interval '10 days')`;
+ },60000);
+ afterAll(async()=>{await db.end();});
+ it('registered users include auth accounts without profiles',async()=>{expect((await metrics()).totals.users_registered.count).toBe(7);});
+ it('same owner with two stores counts once as seller',async()=>{const r=await metrics();expect(r.totals.sellers_registered.count).toBe(1);expect(r.totals.stores_active.count).toBe(2);});
+ it('active users require recorded last seen in 30 days',async()=>{expect((await metrics()).totals.users_active.count).toBe(1);});
+ it('pending orders are not confirmed revenue',async()=>{const r=await metrics();expect(r.totals.orders_pending.amount).toBe(20000);expect(r.totals.sales_confirmed.amount).toBe(50000);});
+ it('cancelled and locally asserted paid orders are not confirmed sales',async()=>{const r=await metrics();expect(r.totals.sales_confirmed.count).toBe(1);expect(r.totals.orders_cancelled.count).toBe(1);});
+ it('duplicate valid intents do not double a sale',async()=>{expect((await metrics()).totals.sales_completed.count).toBe(1);});
+ it('commission is registered sale_credit, not release or rate estimate',async()=>{expect((await metrics()).totals.platform_commissions.amount).toBe(5000);});
+ it('no authenticated bank evidence means unknown paid amount',async()=>{expect((await metrics()).bankPaidAmount).toBeNull();});
+ it('existing geography limits results and preserves hierarchy',async()=>{const r=await metrics({country,province});expect(r.totals.stores_active.count).toBe(2);expect(r.geography.provinces[0].parent).toBe(country);expect(r.totals.users_registered).toBeUndefined();});
+ it('date filter excludes current registrations without changing lifetime counts',async()=>{const r=await metrics({to:'2021-01-01'});expect(r.totals.users_registered).toBeUndefined();expect(r.overall.users_registered.count).toBe(7);});
+ it('drilldown reads concrete source records',async()=>{const r=await metrics({metric:'sales_confirmed'});expect(r.details).toHaveLength(1);expect(r.details[0].source).toBe('orders');expect(r.details[0].amount).toBe(50000);});
+ it('plan counts reflect current active subscriptions',async()=>{const r=await metrics();expect(r.plans[0].active).toBe(1);});
+ it('refresh reads a newly inserted isolated live and its source ID',async()=>{const before=await metrics();await db`insert into lives(id,store_id,title,status) values('00000000-0000-4000-8000-000000000801',${store},'LOCAL LIVE','scheduled')`;const after=await metrics({metric:'lives_total'});expect(before.totals.lives_total).toBeUndefined();expect(after.totals.lives_total.count).toBe(1);expect(after.details[0].id).toBe('00000000-0000-4000-8000-000000000801');});
+ it('country mismatch is rejected instead of silently mixed',async()=>{await expect(metrics({province,country:'00000000-0000-4000-8000-000000000999'})).rejects.toThrow('invalid_geography');});
+ it('finance.view member cannot access the General Manager census',async()=>{await db`select set_config('test.uid',${outsider},false)`;try{await expect(metrics()).rejects.toThrow('not_authorized');}finally{await db`select set_config('test.uid',${manager},false)`;}});
+ it('generic admin has no implicit metrics access',async()=>{await db`select set_config('test.uid','00000000-0000-4000-8000-000000000002',false)`;try{await expect(metrics()).rejects.toThrow('not_authorized');}finally{await db`select set_config('test.uid',${manager},false)`;}});
+ it('public source function and anonymous RPC have no execution grant',async()=>{const [r]=await db`select has_function_privilege('authenticated','metrics_source_rows()','execute') helper,has_function_privilege('anon','admin_operational_metrics(jsonb)','execute') anonymous`;expect(r?.['helper']).toBe(false);expect(r?.['anonymous']).toBe(false);});
+ it('user RLS still prevents direct census while protected RPC can project',async()=>{await db.unsafe('SET ROLE authenticated');try{expect(await db`select * from profiles`).toHaveLength(0);expect((await metrics()).totals.users_registered.count).toBe(7);}finally{await db.unsafe('RESET ROLE');}});
+ it('period and bucketing bounds are enforced server-side',async()=>{await expect(metrics({granularity:'day'})).rejects.toThrow('invalid_period');});
+ it('read-only query preserves real financial limits and ledger rows',async()=>{const [before]=await db`select count(*)::int n from ledger_entries`;await metrics();const [after]=await db`select count(*)::int n from ledger_entries`;expect(after?.['n']).toBe(before?.['n']);const [limits]=await db`select min_amount,max_daily_amount,timezone from withdrawal_limits`;expect(Number(limits?.['min_amount'])).toBe(10000);expect(Number(limits?.['max_daily_amount'])).toBe(200000);expect(limits?.['timezone']).toBe('Africa/Luanda');});
+});
