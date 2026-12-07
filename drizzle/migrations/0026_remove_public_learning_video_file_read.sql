@@ -1,0 +1,1 @@
+DROP POLICY IF EXISTS learning_videos_obj_read ON storage.objects;
