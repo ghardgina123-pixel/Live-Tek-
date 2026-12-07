@@ -3163,6 +3163,203 @@ export type Database = {
         }
         Relationships: []
       }
+      staff_change_requests: {
+        Row: {
+          id: string
+          operation: string
+          payload: NonNullable<Json>
+          reason: string
+          requested_at: string
+          requested_by: string
+          review_reason: string | null
+          reviewed_at: string | null
+          reviewed_by: string | null
+          status: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: string
+          operation: string
+          payload: NonNullable<Json>
+          reason: string
+          requested_at?: string
+          requested_by: string
+          review_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+        }
+        Update: {
+          id?: string
+          operation?: string
+          payload?: NonNullable<Json>
+          reason?: string
+          requested_at?: string
+          requested_by?: string
+          review_reason?: string | null
+          reviewed_at?: string | null
+          reviewed_by?: string | null
+          status?: string
+        }
+        Relationships: []
+      }
+      staff_invitations: {
+        Row: {
+          accepted_at: string | null
+          accepted_by: string | null
+          bootstrap: boolean
+          created_at: string
+          delivery: string
+          email: string
+          expires_at: string
+          id: string
+          invited_by: string
+          nominated_user_id: string | null
+          permissions: string[]
+          role_id: string
+          role_version: number
+          status: string
+          token_hash: string | null
+          updated_at: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          bootstrap?: boolean
+          created_at?: string
+          delivery?: string
+          email: string
+          expires_at: string
+          id?: string
+          invited_by: string
+          nominated_user_id?: string | null
+          permissions: string[]
+          role_id: string
+          role_version: number
+          status?: string
+          token_hash?: string | null
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          accepted_at?: string | null
+          accepted_by?: string | null
+          bootstrap?: boolean
+          created_at?: string
+          delivery?: string
+          email?: string
+          expires_at?: string
+          id?: string
+          invited_by?: string
+          nominated_user_id?: string | null
+          permissions?: string[]
+          role_id?: string
+          role_version?: number
+          status?: string
+          token_hash?: string | null
+          updated_at?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "staff_invitations_role_id_fkey"
+            columns: ["role_id"]
+            isOneToOne: false
+            referencedRelation: "staff_roles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      staff_members: {
+        Row: {
+          accepted_at: string | null
+          invitation_delivery: string
+          invite_expires_at: string | null
+          invite_token_hash: string | null
+          invited_at: string
+          invited_by: string
+          permissions: string[]
+          role_id: string
+          status: string
+          updated_at: string
+          user_id: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          accepted_at?: string | null
+          invitation_delivery?: string
+          invite_expires_at?: string | null
+          invite_token_hash?: string | null
+          invited_at?: string
+          invited_by: string
+          permissions?: string[]
+          role_id: string
+          status?: string
+          updated_at?: string
+          user_id: string
+          version?: number
+        }
+        Update: {
+          accepted_at?: string | null
+          invitation_delivery?: string
+          invite_expires_at?: string | null
+          invite_token_hash?: string | null
+          invited_at?: string
+          invited_by?: string
+          permissions?: string[]
+          role_id?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+          version?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "staff_members_role_id_fkey"
+            columns: ["role_id"]
+            isOneToOne: false
+            referencedRelation: "staff_roles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      staff_roles: {
+        Row: {
+          category: string
+          created_at: string
+          created_by: string
+          id: string
+          name: string
+          permissions: string[]
+          updated_at: string
+          version: number
+        }
+        ComputedFields: never
+        Insert: {
+          category: string
+          created_at?: string
+          created_by: string
+          id?: string
+          name: string
+          permissions?: string[]
+          updated_at?: string
+          version?: number
+        }
+        Update: {
+          category?: string
+          created_at?: string
+          created_by?: string
+          id?: string
+          name?: string
+          permissions?: string[]
+          updated_at?: string
+          version?: number
+        }
+        Relationships: []
+      }
       store_follows: {
         Row: {
           created_at: string
@@ -4132,6 +4329,7 @@ export type Database = {
       }
     }
     Functions: {
+      accept_staff_invite: { Args: { _token: string }; Returns: Json }
       activate_subscription_by_reference: {
         Args: {
           _external_id?: string
@@ -4231,6 +4429,10 @@ export type Database = {
           verified_source: string
         }[]
       }
+      admin_invite_staff: {
+        Args: { _email: string; _reason: string; _role_id: string }
+        Returns: Json
+      }
       admin_list_subscriptions: {
         Args: { _status?: string }
         Returns: {
@@ -4326,6 +4528,18 @@ export type Database = {
         Args: { _approve?: boolean; _reference: string }
         Returns: Json
       }
+      admin_request_staff_change: {
+        Args: { _operation: string; _payload: Json; _reason: string }
+        Returns: Json
+      }
+      admin_review_staff_change: {
+        Args: { _approve: boolean; _id: string; _reason: string }
+        Returns: Json
+      }
+      admin_revoke_staff_invitation: {
+        Args: { _id: string; _reason: string; _version: number }
+        Returns: Json
+      }
       admin_save_delivery_tariff: {
         Args: { _id: string; _payload: Json; _rules?: Json }
         Returns: string
@@ -4333,6 +4547,15 @@ export type Database = {
       admin_set_delivery_tariff_active: {
         Args: { _active: boolean; _id: string }
         Returns: boolean
+      }
+      admin_set_staff_status: {
+        Args: {
+          _reason: string
+          _status: string
+          _user: string
+          _version: number
+        }
+        Returns: Json
       }
       admin_set_store_review_state: {
         Args: { _reason?: string; _state: string; _store_id: string }
@@ -4724,6 +4947,25 @@ export type Database = {
           _type: Database["public"]["Enums"]["partner_type"]
         }
         Returns: undefined
+      }
+      staff_authorize: { Args: { _permission: string }; Returns: string }
+      staff_can: { Args: { _permission: string }; Returns: boolean }
+      staff_invitation_delivery: {
+        Args: { _delivery: string; _user: string; _version: number }
+        Returns: undefined
+      }
+      staff_invitation_recipient: {
+        Args: { _token: string; _user: string }
+        Returns: string
+      }
+      staff_invite_authorize: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
+      staff_inviter_valid: { Args: { _user: string }; Returns: boolean }
+      staff_permissions_valid: {
+        Args: { _category: string; _permissions: string[] }
+        Returns: boolean
       }
       store_balance: { Args: { _store_id: string }; Returns: Json }
       store_commission_pct: { Args: { _store_id: string }; Returns: number }

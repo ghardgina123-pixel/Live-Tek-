@@ -120,6 +120,13 @@
       "when": 1795934686957,
       "tag": "0016_conjunto2_include_approved_payouts_in_summary",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1796642496765,
+      "tag": "0017_m2_team_roles_invitations",
+      "breakpoints": true
     }
   ]
 }
