@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { formatAoa, FEE_STATUS_LABEL, type SignupStatus } from "@/lib/signup-campaign";
+import { beneficiaryPage } from "@/lib/financial-consultation.schemas";
 
 export const Route = createFileRoute("/_authenticated/admin/lojas")({
   head: () => ({ meta: brandMeta([{ title: "Admin · Aprovação de Lojas — Live Teká" }]) }),
@@ -80,18 +81,23 @@ function AdminLojas() {
     let names: Record<string, string | null> = {};
     let fees: Record<string, { id: string; status: string | null; proof_url: string | null }> = {};
     if (ids.length) {
-      const [{ data: pdata }, { data: fdata }] = await Promise.all([
+      const [{ data: pdata }, { data: fdata }, { data: bankData }] = await Promise.all([
         supabase
           .from("store_private")
-          .select("store_id, nif, bank_name, bank_account, bank_holder")
+          .select("store_id, nif, bank_name")
           .in("store_id", ids),
         supabase
           .from("store_signup_fees")
           .select("id, store_id, status, proof_url, created_at")
           .in("store_id", ids)
           .order("created_at", { ascending: false }),
+        supabase.rpc("finance_beneficiaries", { _filters: { kind: "store" } }),
       ]);
-      priv = Object.fromEntries((pdata ?? []).map((p) => [p.store_id, p]));
+      const bankRows = beneficiaryPage.safeParse(bankData);
+      priv = Object.fromEntries((pdata ?? []).map((p) => {
+        const bank = bankRows.success ? bankRows.data.rows.find((row) => row.id === p.store_id) : null;
+        return [p.store_id, { ...p, bank_account: bank?.account ?? null, bank_holder: bank?.holder ?? null }];
+      }));
       for (const f of (fdata ?? []) as { id: string; store_id: string; status: string | null; proof_url: string | null }[]) {
         if (!fees[f.store_id]) fees[f.store_id] = { id: f.id, status: f.status, proof_url: f.proof_url };
       }

@@ -51,6 +51,8 @@ import { Route as ProdutoIdRouteImport } from './routes/produto.$id'
 import { Route as RastreioOrderIdRouteImport } from './routes/rastreio.$orderId'
 import { Route as ServicosIndexRouteImport } from './routes/servicos.index'
 import { Route as ServicosIdRouteImport } from './routes/servicos.$id'
+import { Route as AuthenticatedAdminAuditoriaRouteImport } from './routes/_authenticated/admin.auditoria'
+import { Route as AuthenticatedAdminBeneficiariosRouteImport } from './routes/_authenticated/admin.beneficiarios'
 import { Route as AuthenticatedAdminEquipaRouteImport } from './routes/_authenticated/admin.equipa'
 import { Route as AuthenticatedAdminFinanceiroRouteImport } from './routes/_authenticated/admin.financeiro'
 import { Route as AuthenticatedAdminImobiliariasRouteImport } from './routes/_authenticated/admin.imobiliarias'
@@ -292,6 +294,18 @@ const ServicosIdRoute = ServicosIdRouteImport.update({
   path: '/servicos/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAdminAuditoriaRoute =
+  AuthenticatedAdminAuditoriaRouteImport.update({
+    id: '/admin/auditoria',
+    path: '/admin/auditoria',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedAdminBeneficiariosRoute =
+  AuthenticatedAdminBeneficiariosRouteImport.update({
+    id: '/admin/beneficiarios',
+    path: '/admin/beneficiarios',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAdminEquipaRoute =
   AuthenticatedAdminEquipaRouteImport.update({
     id: '/admin/equipa',
@@ -491,6 +505,8 @@ export interface FileRoutesByFullPath {
   '/rastreio/$orderId': typeof RastreioOrderIdRoute
   '/servicos/$id': typeof ServicosIdRoute
   '/servicos/': typeof ServicosIndexRoute
+  '/admin/auditoria': typeof AuthenticatedAdminAuditoriaRoute
+  '/admin/beneficiarios': typeof AuthenticatedAdminBeneficiariosRoute
   '/admin/equipa': typeof AuthenticatedAdminEquipaRoute
   '/admin/financeiro': typeof AuthenticatedAdminFinanceiroRoute
   '/admin/imobiliarias': typeof AuthenticatedAdminImobiliariasRoute
@@ -560,6 +576,8 @@ export interface FileRoutesByTo {
   '/rastreio/$orderId': typeof RastreioOrderIdRoute
   '/servicos/$id': typeof ServicosIdRoute
   '/servicos': typeof ServicosIndexRoute
+  '/admin/auditoria': typeof AuthenticatedAdminAuditoriaRoute
+  '/admin/beneficiarios': typeof AuthenticatedAdminBeneficiariosRoute
   '/admin/equipa': typeof AuthenticatedAdminEquipaRoute
   '/admin/financeiro': typeof AuthenticatedAdminFinanceiroRoute
   '/admin/imobiliarias': typeof AuthenticatedAdminImobiliariasRoute
@@ -632,6 +650,8 @@ export interface FileRoutesById {
   '/rastreio/$orderId': typeof RastreioOrderIdRoute
   '/servicos/$id': typeof ServicosIdRoute
   '/servicos/': typeof ServicosIndexRoute
+  '/_authenticated/admin/auditoria': typeof AuthenticatedAdminAuditoriaRoute
+  '/_authenticated/admin/beneficiarios': typeof AuthenticatedAdminBeneficiariosRoute
   '/_authenticated/admin/equipa': typeof AuthenticatedAdminEquipaRoute
   '/_authenticated/admin/financeiro': typeof AuthenticatedAdminFinanceiroRoute
   '/_authenticated/admin/imobiliarias': typeof AuthenticatedAdminImobiliariasRoute
@@ -704,6 +724,8 @@ export interface FileRouteTypes {
     | '/rastreio/$orderId'
     | '/servicos/$id'
     | '/servicos/'
+    | '/admin/auditoria'
+    | '/admin/beneficiarios'
     | '/admin/equipa'
     | '/admin/financeiro'
     | '/admin/imobiliarias'
@@ -773,6 +795,8 @@ export interface FileRouteTypes {
     | '/rastreio/$orderId'
     | '/servicos/$id'
     | '/servicos'
+    | '/admin/auditoria'
+    | '/admin/beneficiarios'
     | '/admin/equipa'
     | '/admin/financeiro'
     | '/admin/imobiliarias'
@@ -844,6 +868,8 @@ export interface FileRouteTypes {
     | '/rastreio/$orderId'
     | '/servicos/$id'
     | '/servicos/'
+    | '/_authenticated/admin/auditoria'
+    | '/_authenticated/admin/beneficiarios'
     | '/_authenticated/admin/equipa'
     | '/_authenticated/admin/financeiro'
     | '/_authenticated/admin/imobiliarias'
@@ -1210,6 +1236,20 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ServicosIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/admin/auditoria': {
+      id: '/_authenticated/admin/auditoria'
+      path: '/admin/auditoria'
+      fullPath: '/admin/auditoria'
+      preLoaderRoute: typeof AuthenticatedAdminAuditoriaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/admin/beneficiarios': {
+      id: '/_authenticated/admin/beneficiarios'
+      path: '/admin/beneficiarios'
+      fullPath: '/admin/beneficiarios'
+      preLoaderRoute: typeof AuthenticatedAdminBeneficiariosRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/admin/equipa': {
       id: '/_authenticated/admin/equipa'
       path: '/admin/equipa'
@@ -1440,6 +1480,8 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedPagamentosRoute: typeof AuthenticatedPagamentosRoute
   AuthenticatedSegurancaRoute: typeof AuthenticatedSegurancaRoute
   AuthenticatedTransportadorRoute: typeof AuthenticatedTransportadorRoute
+  AuthenticatedAdminAuditoriaRoute: typeof AuthenticatedAdminAuditoriaRoute
+  AuthenticatedAdminBeneficiariosRoute: typeof AuthenticatedAdminBeneficiariosRoute
   AuthenticatedAdminEquipaRoute: typeof AuthenticatedAdminEquipaRoute
   AuthenticatedAdminFinanceiroRoute: typeof AuthenticatedAdminFinanceiroRoute
   AuthenticatedAdminImobiliariasRoute: typeof AuthenticatedAdminImobiliariasRoute
@@ -1466,6 +1508,8 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPagamentosRoute: AuthenticatedPagamentosRoute,
   AuthenticatedSegurancaRoute: AuthenticatedSegurancaRoute,
   AuthenticatedTransportadorRoute: AuthenticatedTransportadorRoute,
+  AuthenticatedAdminAuditoriaRoute: AuthenticatedAdminAuditoriaRoute,
+  AuthenticatedAdminBeneficiariosRoute: AuthenticatedAdminBeneficiariosRoute,
   AuthenticatedAdminEquipaRoute: AuthenticatedAdminEquipaRoute,
   AuthenticatedAdminFinanceiroRoute: AuthenticatedAdminFinanceiroRoute,
   AuthenticatedAdminImobiliariasRoute: AuthenticatedAdminImobiliariasRoute,

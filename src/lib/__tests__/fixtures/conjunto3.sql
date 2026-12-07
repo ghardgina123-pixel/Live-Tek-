@@ -19,3 +19,10 @@ CREATE TABLE public.ledger_entries(id uuid DEFAULT gen_random_uuid(),net_aoa num
 CREATE FUNCTION public.withdrawal_bank_identifier_valid(text) RETURNS boolean LANGUAGE sql IMMUTABLE AS $$ SELECT $1 ~ '^[0-9]{10,30}$' $$;
 CREATE TRIGGER audit_immutable BEFORE UPDATE OR DELETE ON public.financial_audit_log FOR EACH ROW EXECUTE FUNCTION public.block_mutation();
 GRANT INSERT ON public.financial_audit_log TO service_role;
+ALTER TABLE public.store_withdrawals ADD bank_reference text, ADD rejection_reason text;
+ALTER TABLE public.payout_requests ADD note text;
+GRANT SELECT ON public.store_withdrawals,public.payout_requests TO authenticated;
+ALTER TABLE public.store_withdrawals ENABLE ROW LEVEL SECURITY;
+ALTER TABLE public.payout_requests ENABLE ROW LEVEL SECURITY;
+CREATE POLICY local_admin_store_read ON public.store_withdrawals FOR SELECT TO authenticated USING(public.has_role(auth.uid(),'admin') OR EXISTS(SELECT 1 FROM public.stores s WHERE s.id=store_id AND s.owner_id=auth.uid()));
+CREATE POLICY local_admin_payout_read ON public.payout_requests FOR SELECT TO authenticated USING(public.has_role(auth.uid(),'admin') OR user_id=auth.uid());

@@ -42,12 +42,16 @@ function Perfil() {
   const { t } = useT();
   const nav = useNavigate();
   const [isAdmin, setIsAdmin] = useState(false);
+  const [canFinanceView, setCanFinanceView] = useState(false);
   const [avatarUrl, setAvatarUrl] = useState<string | null>(null);
   const [uploading, setUploading] = useState(false);
   const [countryId, setCountryId] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
-    if (!user) { setIsAdmin(false); return; }
+    if (!user) { setIsAdmin(false); setCanFinanceView(false); return; }
+    let active = true;
+    supabase.rpc("staff_can", { _permission: "finance.view" })
+      .then(({ data }) => { if (active) setCanFinanceView(data === true); });
     supabase.from("user_roles").select("role").eq("user_id", user.id).eq("role", "admin").maybeSingle()
       .then(({ data }) => setIsAdmin(!!data));
     supabase.from("profiles").select("avatar_url, country_id").eq("id", user.id).maybeSingle()
@@ -56,6 +60,7 @@ function Perfil() {
         signStorageUrl("avatars", data?.avatar_url).then(setAvatarUrl);
         setCountryId((data as { country_id?: string | null } | null)?.country_id ?? null);
       });
+    return () => { active = false; };
   }, [user?.id]);
 
   const persistCountry = async (id: string) => {
@@ -150,6 +155,7 @@ function Perfil() {
       {user && <IdentityCard />}
 
       <ul className="cv-auto divide-y divide-border px-2">
+        {user && canFinanceView && <li><Link to="/admin/beneficiarios" className="flex w-full items-center gap-3 px-3 py-4 text-left"><Shield size={18} className="text-primary" /><span className="flex-1 text-sm font-semibold">Consulta financeira e beneficiários</span><ChevronRight size={16} className="text-muted-foreground" /></Link></li>}
         {user && isAdmin && (
           <li>
             <Link to="/admin-dashboard" className="flex w-full items-center gap-3 px-3 py-4 text-left">

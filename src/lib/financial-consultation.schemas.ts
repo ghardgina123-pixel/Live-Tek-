@@ -1,0 +1,15 @@
+import { z } from 'zod';
+export const beneficiaryKind=z.enum(['store','courier','affiliate']);
+const optionalText=z.string().max(120).default('');
+const date=z.string().regex(/^$|^\d{4}-\d{2}-\d{2}$/).default('');
+export const consultationFilters=z.object({search:optionalText,kind:z.union([beneficiaryKind,z.literal('')]).default(''),bank:optionalText,validation:z.enum(['','missing','identity_required','invalid','holder_mismatch','registered']).default(''),from:date,to:date,offset:z.number().int().min(0).max(100000).default(0)});
+export const auditFilters=z.object({beneficiary:z.union([z.uuid(),z.literal('')]).default(''),kind:z.union([beneficiaryKind,z.literal('')]).default(''),action:optionalText,actor:optionalText,status:optionalText,from:date,to:date,offset:z.number().int().min(0).max(100000).default(0)});
+export const beneficiaryReference=z.object({id:z.uuid(),kind:beneficiaryKind,offset:z.number().int().min(0).max(100000).default(0)});
+export const revealRequest=z.object({id:z.uuid(),kind:beneficiaryKind,reason:z.string().trim().min(10).max(500)});
+export const beneficiaryRow=z.object({id:z.uuid(),user_id:z.uuid(),kind:beneficiaryKind,name:z.string().nullable(),email:z.string().nullable(),bank:z.string().nullable(),holder:z.string().nullable(),account:z.string().nullable(),bi:z.string().nullable(),created_at:z.string(),validation:z.string()});
+export const beneficiaryPage=z.object({canReveal:z.boolean(),total:z.number(),rows:z.array(beneficiaryRow)});
+export const historyPage=z.object({total:z.number(),rows:z.array(z.object({id:z.uuid(),amount_aoa:z.number(),status:z.string(),created_at:z.string(),updated_at:z.string(),account:z.string().nullable()}))});
+export const auditPage=z.object({total:z.number(),rows:z.array(z.object({id:z.uuid(),actor_id:z.string().nullable(),actor_name:z.string().nullable(),action:z.string(),resource:z.string(),resource_id:z.string().nullable(),result:z.string(),operation_id:z.string().nullable(),created_at:z.string()}))});
+export type Beneficiary=z.infer<typeof beneficiaryRow>;
+export type ConsultationFilters=z.infer<typeof consultationFilters>;
+export type AuditFilters=z.infer<typeof auditFilters>;

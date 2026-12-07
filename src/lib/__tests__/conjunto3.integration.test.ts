@@ -17,6 +17,7 @@ beforeAll(async()=>{
  await db.unsafe(readFileSync('docs/finance/m2-seguranca-final-2026-12-01.sql','utf8'));
  await db.unsafe(readFileSync('src/lib/__tests__/fixtures/conjunto3.sql','utf8'));
  await db.unsafe(readFileSync('docs/finance/conjunto3-consulta-auditoria.sql','utf8'));
+ await db.unsafe(readFileSync('docs/finance/conjunto3-snapshots-consulta.sql','utf8')); 
  await db`insert into stores(id,owner_id,name) values(${store},${finance},'LOCAL C3 STORE')`;
  await db`insert into customer_fiscal_profiles(user_id,bi_normalized,legal_name,identity_locked_at) values(${finance},'123456789LA001','LOCAL HOLDER',now())`;
  await db`insert into store_private(store_id,bank_name,bank_account,bank_holder) values(${store},'LOCAL BANK',${account},'LOCAL HOLDER')`;
@@ -48,5 +49,8 @@ it('auditoria filtra beneficiário ação e responsável',async()=>{const [r]=aw
 it('alteração bancária regista apenas sufixos',async()=>{await asUser(finance,()=>db`update user_payment_accounts set account_number='99999999999999999999' where user_id=${finance}`);const [r]=await db`select * from financial_audit_log where action='bank.details.update'`;expect(r?.['previous_state']).toBe('•••• 7890');expect(r?.['new_state']).toBe('•••• 9999');expect(r?.['actor_id']).toBe(finance);});
 it('auditoria é imutável até por escritor privilegiado',async()=>{await expect(db`update financial_audit_log set result='tamper'`).rejects.toThrow('immutable_record');await expect(db`delete from financial_audit_log`).rejects.toThrow('immutable_record');});
 it('revogação do membro elimina acesso',async()=>{await db`update staff_members set status='suspended' where user_id=${finance}`;await expect(list(finance)).rejects.toThrow('not_authorized');await db`update staff_members set status='active' where user_id=${finance}`;});
+it('admin não lê snapshot integral de outro titular',async()=>{expect(await asUser(manager,()=>db`select destination from store_withdrawals`)).toHaveLength(0);});
+it('titular continua a ler o próprio snapshot',async()=>{const [r]=await asUser(finance,()=>db`select destination from store_withdrawals`);expect(r?.['destination'].account).toBe(account);});
+it('consulta administrativa de snapshots é mascarada no servidor',async()=>{const [r]=await asUser(manager,()=>db`select finance_withdrawal_consultation('store') r`);expect(r?.['r'][0].destination.account).toBe('•••• 7890');});
 it('preserva limites, ledger e snapshots de levantamentos',async()=>{const [r]=await db`select min_withdrawal_aoa() minimum,max_daily_withdrawal_aoa() maximum,(select count(*)::int from ledger_entries) ledger,(select destination->>'account' from store_withdrawals limit 1) destination,has_table_privilege('service_role','financial_audit_log','INSERT') writer`;expect(Number(r?.['minimum'])).toBe(10000);expect(Number(r?.['maximum'])).toBe(200000);expect(r?.['ledger']).toBe(0);expect(r?.['destination']).toBe(account);expect(r?.['writer']).toBe(true);});
 });

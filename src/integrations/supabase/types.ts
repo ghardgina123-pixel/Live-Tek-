@@ -4825,6 +4825,33 @@ export type Database = {
         }
         Returns: undefined
       }
+      finance_audit_search: { Args: { _filters?: Json }; Returns: Json }
+      finance_beneficiaries: { Args: { _filters?: Json }; Returns: Json }
+      finance_beneficiary_history: {
+        Args: { _id: string; _kind: string; _offset?: number }
+        Returns: Json
+      }
+      finance_beneficiary_sources: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          bank: string
+          beneficiary_id: string
+          bi: string
+          email: string
+          holder: string
+          identifier: string
+          kind: string
+          name: string
+          registered_at: string
+          user_id: string
+          validation: string
+        }[]
+      }
+      finance_mask: { Args: { _value: string }; Returns: string }
+      finance_reveal_bank: {
+        Args: { _id: string; _kind: string; _reason: string }
+        Returns: Json
+      }
       fiscal_snapshot_customer: { Args: { _user_id: string }; Returns: Json }
       fiscal_snapshot_platform: {
         Args: Record<PropertyKey, never>
