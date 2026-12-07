@@ -146,9 +146,9 @@ BEGIN
  'shops',coalesce((SELECT jsonb_agg(x) FROM (SELECT * FROM shops ORDER BY volume DESC LIMIT 100)x),'[]'),
  'plans',coalesce((SELECT jsonb_agg(x) FROM plans x),'[]'),
  'geography',jsonb_build_object('countries',(SELECT coalesce(jsonb_agg(jsonb_build_object('id',id,'name',name,'parent',NULL) ORDER BY name),'[]') FROM public.countries),
- 'provinces',(SELECT coalesce(jsonb_agg(jsonb_build_object('id',id,'name',name,'parent',country_id) ORDER BY name),'[]') FROM public.provinces),
- 'municipalities',(SELECT coalesce(jsonb_agg(jsonb_build_object('id',id,'name',name,'parent',province_id) ORDER BY name),'[]') FROM public.municipalities),
- 'districts',(SELECT coalesce(jsonb_agg(jsonb_build_object('id',id,'name',name,'parent',municipality_id) ORDER BY name),'[]') FROM public.districts)),
+ 'provinces',CASE WHEN nullif(_filters->>'country','') IS NULL THEN '[]'::jsonb ELSE (SELECT coalesce(jsonb_agg(jsonb_build_object('id',id,'name',name,'parent',country_id) ORDER BY name),'[]') FROM public.provinces WHERE country_id=(_filters->>'country')::uuid) END,
+ 'municipalities',CASE WHEN nullif(_filters->>'province','') IS NULL THEN '[]'::jsonb ELSE (SELECT coalesce(jsonb_agg(jsonb_build_object('id',id,'name',name,'parent',province_id) ORDER BY name),'[]') FROM public.municipalities WHERE province_id=(_filters->>'province')::uuid) END,
+ 'districts',CASE WHEN nullif(_filters->>'municipality','') IS NULL THEN '[]'::jsonb ELSE (SELECT coalesce(jsonb_agg(jsonb_build_object('id',id,'name',name,'parent',municipality_id) ORDER BY name),'[]') FROM public.districts WHERE municipality_id=(_filters->>'municipality')::uuid) END),
  'categories',coalesce((SELECT jsonb_agg(DISTINCT coalesce(service_category,category)) FILTER(WHERE coalesce(service_category,category) IS NOT NULL) FROM public.stores),'[]'),
  'states',coalesce((SELECT jsonb_agg(DISTINCT state) FROM scoped),'[]'),
  'bankPaidAmount',NULL,'bankPaidReason','Sem fonte de confirmação bancária autenticada instalada') INTO answer;
