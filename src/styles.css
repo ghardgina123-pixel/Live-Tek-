@@ -101,11 +101,11 @@
   --input: oklch(0.91 0.01 260);
   --ring: oklch(0.5 0.19 262);
   --live: oklch(0.62 0.24 22);
-  --brand: oklch(0.48 0.15 145);
+  --brand: #00a651;
   --brand-foreground: oklch(0.99 0 0);
-  --brand-soft: oklch(0.95 0.035 145);
-  --gradient-brand: linear-gradient(110deg, oklch(0.4 0.13 145) 0%, oklch(0.5 0.16 145) 55%, oklch(0.53 0.17 145) 100%);
-  --gradient-brand-soft: linear-gradient(110deg, oklch(0.9 0.06 145) 0%, oklch(0.95 0.035 145) 70%, oklch(0.99 0.01 145) 100%);
+  --brand-soft: #e6f6e4;
+  --gradient-brand: linear-gradient(135deg, #00933f 0%, #2fa83f 55%, #4fb84f 100%);
+  --gradient-brand-soft: linear-gradient(135deg, #a8dea2 0%, #d8f0d2 55%, #f4fbf1 100%);
   --gradient-live: linear-gradient(135deg, oklch(0.62 0.24 22), oklch(0.55 0.22 350));
   --gold: oklch(0.773 0.139 78.4);
   --gold-strong: oklch(0.767 0.139 91.1);
@@ -155,7 +155,7 @@
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 14%);
   --ring: oklch(0.66 0.17 262);
-  --brand: oklch(0.74 0.16 145);
+  --brand: #22c066;
   --brand-foreground: oklch(0.18 0.035 145);
   --brand-soft: oklch(0.27 0.045 145);
   --gradient-brand: linear-gradient(110deg, oklch(0.28 0.065 145) 0%, oklch(0.36 0.1 145) 55%, oklch(0.42 0.12 145) 100%);
