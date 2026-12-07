@@ -86,4 +86,5 @@
 - [x] Corrigir o erro de RLS ao enviar mensagens em `live_messages` (lojista dono da live).
 - [x] Corrigir o chat do estúdio: sem texto vazio sobre o vídeo, caixa fixa em baixo, texto digitado branco.
 
-- [ ] Pedido 07/12 alertas bancários: implementação e testes autorizados pelo documento recebido às 13:08 UTC; aplicar SQL consolidado, integrar notificações/auditoria e validar sem operações financeiras reais.
+- [x] Pedido 07/12 alertas bancários: migração 0022 aplicada; 24 testes PostgreSQL descartáveis + 9 verificações/regressões aprovados; cinco consultas reais justificadas geraram dois alertas/notificações; Gestor Geral, recusa de outra identidade e telemóvel verificados, sem movimentos financeiros. Relatório consolidado entregue.
+- [ ] Publicação dos alertas: solicitada/agendada; aguarda confirmação externa de conclusão do pacote atualizado no domínio oficial.
