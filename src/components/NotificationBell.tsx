@@ -76,7 +76,7 @@ export function NotificationBell() {
       }
     })();
     return () => { cancelled = true; };
-  }, [user?.id, isAdmin]);
+  }, [user?.id, isAdmin, open]);
 
   // Realtime subscription
   useEffect(() => {
@@ -171,18 +171,20 @@ export function NotificationBell() {
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <button
+        <Button
           type="button"
+          variant="outline"
+          size="icon"
           aria-label={`Notificações${unreadCount ? `, ${unreadCount} por ler` : ""}`}
           className="relative flex h-10 w-10 items-center justify-center rounded-full bg-background border border-border shadow-sm transition active:scale-95"
         >
           <Bell size={18} className="text-foreground" />
           {unreadCount > 0 && (
-            <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--live,#ef4444)] px-1 text-[10px] font-bold text-white">
+            <span className="absolute -right-0.5 -top-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-destructive px-1 text-[10px] font-bold text-destructive-foreground">
               {unreadCount > 99 ? "99+" : unreadCount}
             </span>
           )}
-        </button>
+        </Button>
       </SheetTrigger>
       <SheetContent side="right" className="flex w-full max-w-sm flex-col gap-0 p-0">
         <SheetHeader className="flex flex-row items-center justify-between border-b border-border px-4 py-3">
@@ -207,6 +209,7 @@ export function NotificationBell() {
               {items.map((it) => {
                 const unread = !it.row.read_at;
                 const isAdminItem = it.kind === "admin";
+                const isBankAlert = it.row.kind === "bank.access.unusual";
                 const title = isAdminItem
                   ? (it.row as AdminNotif).subject ?? it.row.kind
                   : (it.row as UserNotif).title ?? it.row.kind;
@@ -215,27 +218,28 @@ export function NotificationBell() {
                   : (it.row as UserNotif).body ?? "";
                 return (
                   <li key={`${it.kind}-${it.row.id}`}>
-                    <button
+                    <Button
+                      variant="ghost"
                       onClick={() => openItem(it)}
                       className={cn(
-                        "flex w-full items-start gap-3 px-4 py-3 text-left transition hover:bg-muted/60",
+                        "flex h-auto w-full items-start justify-start gap-3 rounded-none px-4 py-3 text-left whitespace-normal transition hover:bg-muted/60",
                         unread && "bg-muted/30",
                       )}
                     >
                       <div
                         className={cn(
                           "mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full",
-                          isAdminItem ? "bg-amber-500/15 text-amber-600" : "bg-primary/10 text-primary",
+                          isBankAlert ? "bg-destructive/10 text-destructive" : "bg-primary/10 text-primary",
                         )}
                       >
-                        {isAdminItem ? <ShieldAlert size={16} /> : <Bell size={16} />}
+                        {isAdminItem || isBankAlert ? <ShieldAlert size={16} /> : <Bell size={16} />}
                       </div>
                       <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-2">
                           <p className={cn("truncate text-sm", unread ? "font-semibold" : "font-medium")}>
                             {title}
                           </p>
-                          {unread && <span className="h-2 w-2 shrink-0 rounded-full bg-[var(--live,#ef4444)]" />}
+                          {unread && <span className="h-2 w-2 shrink-0 rounded-full bg-destructive" />}
                         </div>
                         {body && (
                           <p className="line-clamp-2 text-xs text-muted-foreground">{body}</p>
@@ -254,7 +258,7 @@ export function NotificationBell() {
                           <Check size={14} />
                         </span>
                       )}
-                    </button>
+                    </Button>
                   </li>
                 );
               })}

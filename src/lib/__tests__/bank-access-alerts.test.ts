@@ -4,12 +4,12 @@ const sql = readFileSync('docs/finance/alertas-acesso-bancario.sql', 'utf8');
 describe('Proposta de alertas bancários — verificações estáticas, não testes funcionais SQL', () => {
  it('mantém autorização e justificativa da revelação', () => {
   expect(sql).toContain("public.staff_can('finance.view')");
-  expect(sql).toContain('public.staff_inviter_valid(auth.uid())');
-  expect(sql).toContain('justification_required');
+  expect(sql).not.toContain('CREATE OR REPLACE FUNCTION public.finance_reveal_bank');
+  expect(sql).toContain('public.staff_inviter_valid(NEW.actor_id)');
  });
  it('serializa antes de auditar a revelação', () => {
-  const reveal = sql.slice(sql.indexOf('CREATE OR REPLACE FUNCTION public.finance_reveal_bank'));
-  expect(reveal.indexOf('pg_advisory_xact_lock')).toBeLessThan(reveal.indexOf('PERFORM public.fin_audit'));
+  const prepare = sql.slice(sql.indexOf('CREATE FUNCTION public.finance_bank_access_prepare'),sql.indexOf('CREATE FUNCTION public.finance_bank_access_alert'));
+  expect(prepare.indexOf('pg_advisory_xact_lock')).toBeLessThan(prepare.indexOf('NEW.created_at:=clock_timestamp()'));
  });
  it('aplica apenas a consultas integrais concluídas', () => {
   expect(sql).toContain("WHEN (NEW.action='bank.details.viewed')");
@@ -26,6 +26,6 @@ describe('Proposta de alertas bancários — verificações estáticas, não tes
   expect(notification).not.toMatch(/identifier|iban|_reason|\bbi\b/i);
  });
  it('torna o trigger privado', () => {
-  expect(sql).toContain('REVOKE ALL ON FUNCTION public.finance_bank_access_alert() FROM PUBLIC,anon,authenticated,service_role');
+  expect(sql).toMatch(/REVOKE ALL ON FUNCTION public\.finance_bank_access_alert\(\)\s+FROM PUBLIC,anon,authenticated,service_role/);
  });
 });

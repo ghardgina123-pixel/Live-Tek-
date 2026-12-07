@@ -86,4 +86,4 @@
 - [x] Corrigir o erro de RLS ao enviar mensagens em `live_messages` (lojista dono da live).
 - [x] Corrigir o chat do estúdio: sem texto vazio sobre o vídeo, caixa fixa em baixo, texto digitado branco.
 
-- [ ] Pedido 07/12 alertas bancários: SQL completo e verificações estáticas preparados; aplicação e testes funcionais aguardam aprovação expressa do SQL conforme regra permanente de revisão financeira.
+- [ ] Pedido 07/12 alertas bancários: implementação e testes autorizados pelo documento recebido às 13:08 UTC; aplicar SQL consolidado, integrar notificações/auditoria e validar sem operações financeiras reais.
