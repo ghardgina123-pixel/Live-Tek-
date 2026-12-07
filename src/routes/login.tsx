@@ -16,6 +16,9 @@ import {
 } from "@/lib/auth-throttle.functions";
 
 export const Route = createFileRoute("/login")({
+  validateSearch: (search: Record<string, unknown>): { next?: "/convite" | "/home" } => ({
+    next: search.next === "/convite" ? "/convite" : "/home",
+  }),
   head: () => ({
     meta: brandMeta([
       { title: "Entrar — Live Teká" },
@@ -34,6 +37,7 @@ export const Route = createFileRoute("/login")({
 
 function Login() {
   const nav = useNavigate();
+  const { next = "/home" } = Route.useSearch();
   const { user } = useAuth();
   const [email, setEmail] = useState("");
   const [pwd, setPwd] = useState("");
@@ -42,7 +46,7 @@ function Login() {
   const { t } = useT();
 
   useEffect(() => {
-    if (user) nav({ to: "/home", replace: true });
+    if (user) nav({ to: next, replace: true });
   }, [user, nav]);
 
   const onSubmit = async (e: React.FormEvent) => {
@@ -83,13 +87,13 @@ function Login() {
     }
     void data;
     void clearLoginThrottle({ data: { email: cleanEmail } }).catch(() => {});
-    nav({ to: "/home", replace: true });
+    nav({ to: next, replace: true });
   };
 
   const onGoogle = async () => {
     setBusy(true);
     const result = await lovable.auth.signInWithOAuth("google", {
-      redirect_uri: window.location.origin,
+      redirect_uri: `${window.location.origin}${next === "/convite" ? "/convite" : ""}`,
       extraParams: { prompt: "select_account" },
     });
     setBusy(false);
@@ -102,7 +106,7 @@ function Login() {
       return;
     }
     // Tokens received and session set — navigate home.
-    nav({ to: "/home", replace: true });
+    nav({ to: next, replace: true });
   };
 
 
@@ -194,7 +198,7 @@ function Login() {
 
         <p className="mt-8 text-center text-sm text-muted-foreground">
           {t("no_account")}{" "}
-          <Link to="/cadastro" className="font-semibold text-primary">{t("create_account")}</Link>
+          <Link to="/cadastro" search={{ next }} className="font-semibold text-primary">{t("create_account")}</Link>
         </p>
       </form>
     </div>

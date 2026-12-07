@@ -17,6 +17,7 @@ import { Route as CarrinhoRouteImport } from './routes/carrinho'
 import { Route as ChatRouteImport } from './routes/chat'
 import { Route as CheckoutRouteImport } from './routes/checkout'
 import { Route as ComoVenderRouteImport } from './routes/como-vender'
+import { Route as ConviteRouteImport } from './routes/convite'
 import { Route as HomeRouteImport } from './routes/home'
 import { Route as ImoveisRouteImport } from './routes/imoveis'
 import { Route as LoginRouteImport } from './routes/login'
@@ -115,6 +116,11 @@ const CheckoutRoute = CheckoutRouteImport.update({
 const ComoVenderRoute = ComoVenderRouteImport.update({
   id: '/como-vender',
   path: '/como-vender',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ConviteRoute = ConviteRouteImport.update({
+  id: '/convite',
+  path: '/convite',
   getParentRoute: () => rootRouteImport,
 } as any)
 const HomeRoute = HomeRouteImport.update({
@@ -451,6 +457,7 @@ export interface FileRoutesByFullPath {
   '/chat': typeof ChatRoute
   '/checkout': typeof CheckoutRoute
   '/como-vender': typeof ComoVenderRoute
+  '/convite': typeof ConviteRoute
   '/home': typeof HomeRoute
   '/imoveis': typeof ImoveisRouteWithChildren
   '/login': typeof LoginRoute
@@ -520,6 +527,7 @@ export interface FileRoutesByTo {
   '/chat': typeof ChatRoute
   '/checkout': typeof CheckoutRoute
   '/como-vender': typeof ComoVenderRoute
+  '/convite': typeof ConviteRoute
   '/home': typeof HomeRoute
   '/imoveis': typeof ImoveisRouteWithChildren
   '/login': typeof LoginRoute
@@ -590,6 +598,7 @@ export interface FileRoutesById {
   '/chat': typeof ChatRoute
   '/checkout': typeof CheckoutRoute
   '/como-vender': typeof ComoVenderRoute
+  '/convite': typeof ConviteRoute
   '/home': typeof HomeRoute
   '/imoveis': typeof ImoveisRouteWithChildren
   '/login': typeof LoginRoute
@@ -661,6 +670,7 @@ export interface FileRouteTypes {
     | '/chat'
     | '/checkout'
     | '/como-vender'
+    | '/convite'
     | '/home'
     | '/imoveis'
     | '/login'
@@ -730,6 +740,7 @@ export interface FileRouteTypes {
     | '/chat'
     | '/checkout'
     | '/como-vender'
+    | '/convite'
     | '/home'
     | '/imoveis'
     | '/login'
@@ -799,6 +810,7 @@ export interface FileRouteTypes {
     | '/chat'
     | '/checkout'
     | '/como-vender'
+    | '/convite'
     | '/home'
     | '/imoveis'
     | '/login'
@@ -870,6 +882,7 @@ export interface RootRouteChildren {
   ChatRoute: typeof ChatRoute
   CheckoutRoute: typeof CheckoutRoute
   ComoVenderRoute: typeof ComoVenderRoute
+  ConviteRoute: typeof ConviteRoute
   HomeRoute: typeof HomeRoute
   ImoveisRoute: typeof ImoveisRouteWithChildren
   LoginRoute: typeof LoginRoute
@@ -957,6 +970,13 @@ declare module '@tanstack/react-router' {
       path: '/como-vender'
       fullPath: '/como-vender'
       preLoaderRoute: typeof ComoVenderRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/convite': {
+      id: '/convite'
+      path: '/convite'
+      fullPath: '/convite'
+      preLoaderRoute: typeof ConviteRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/home': {
@@ -1481,6 +1501,7 @@ const rootRouteChildren: RootRouteChildren = {
   ChatRoute: ChatRoute,
   CheckoutRoute: CheckoutRoute,
   ComoVenderRoute: ComoVenderRoute,
+  ConviteRoute: ConviteRoute,
   HomeRoute: HomeRoute,
   ImoveisRoute: ImoveisRouteWithChildren,
   LoginRoute: LoginRoute,

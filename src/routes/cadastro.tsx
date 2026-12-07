@@ -13,6 +13,9 @@ import cadastroHero from "@/assets/marketing/cadastro-hero.jpg";
 import type { SignupStatus } from "@/lib/signup-campaign";
 
 export const Route = createFileRoute("/cadastro")({
+  validateSearch: (search: Record<string, unknown>): { next?: "/convite" | "/home" } => ({
+    next: search.next === "/convite" ? "/convite" : "/home",
+  }),
   head: () => ({
     meta: brandMeta([
       { title: "Criar conta — Live Teká" },
@@ -33,6 +36,7 @@ const IDENTITY_TAKEN = "Este BI já está associado a uma conta pessoal. Cada pe
 
 function Signup() {
   const nav = useNavigate();
+  const { next = "/home" } = Route.useSearch();
   const [accountType, setAccountType] = useState<"customer" | "seller">("customer");
   const [f, setF] = useState({ name: "", email: "", phone: "", pwd: "", nif: "", bi: "" });
   const [busy, setBusy] = useState(false);
@@ -81,7 +85,7 @@ function Signup() {
       email: parsed.data.email,
       password: parsed.data.pwd,
       options: {
-        emailRedirectTo: window.location.origin + "/home",
+        emailRedirectTo: window.location.origin + next,
         data: { display_name: parsed.data.name, phone: parsed.data.phone ?? "", account_intent: accountType, company_nif: idp.data.nif, bi_number: idp.data.bi },
       },
     });
@@ -96,13 +100,13 @@ function Signup() {
     } else {
       toast.success("Conta criada! Verifique seu e-mail para confirmar.");
     }
-    nav({ to: "/login", replace: true });
+    nav({ to: "/login", search: { next }, replace: true });
   };
 
   return (
     <div className="mx-auto flex min-h-screen w-full max-w-[480px] flex-col bg-background">
       <header className="flex items-center gap-3 px-5 pt-6 pb-3">
-        <Link to="/login" className="text-2xl text-foreground">←</Link>
+        <Link to="/login" search={{ next }} className="text-2xl text-foreground">←</Link>
         <h1 className="text-lg font-semibold">{t("create_account")}</h1>
       </header>
       <form onSubmit={onSubmit} className="flex-1 px-6">
@@ -183,7 +187,7 @@ function Signup() {
           {busy ? <Loader2 className="animate-spin" size={18} /> : accountType === "seller" ? "Criar conta de lojista" : "Criar conta"}
         </Button>
         <p className="mt-6 text-center text-sm text-muted-foreground">
-          {t("have_account")} <Link to="/login" className="font-semibold text-primary">{t("login")}</Link>
+          {t("have_account")} <Link to="/login" search={{ next }} className="font-semibold text-primary">{t("login")}</Link>
         </p>
       </form>
     </div>

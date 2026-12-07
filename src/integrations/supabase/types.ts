@@ -4277,24 +4277,33 @@ export type Database = {
       }
       withdrawal_limits: {
         Row: {
+          country_code: string | null
           currency: string
+          market_code: string | null
           max_daily_amount: number
           min_amount: number | null
+          revision: number
           timezone: string
           updated_at: string
         }
         ComputedFields: never
         Insert: {
+          country_code?: string | null
           currency: string
+          market_code?: string | null
           max_daily_amount: number
           min_amount?: number | null
+          revision?: number
           timezone?: string
           updated_at?: string
         }
         Update: {
+          country_code?: string | null
           currency?: string
+          market_code?: string | null
           max_daily_amount?: number
           min_amount?: number | null
+          revision?: number
           timezone?: string
           updated_at?: string
         }
@@ -4536,6 +4545,10 @@ export type Database = {
         Args: { _approve: boolean; _id: string; _reason: string }
         Returns: Json
       }
+      admin_review_withdrawal_limit: {
+        Args: { _approve: boolean; _id: string; _reason: string }
+        Returns: Json
+      }
       admin_revoke_staff_invitation: {
         Args: { _id: string; _reason: string; _version: number }
         Returns: Json
@@ -4543,6 +4556,18 @@ export type Database = {
       admin_save_delivery_tariff: {
         Args: { _id: string; _payload: Json; _rules?: Json }
         Returns: string
+      }
+      admin_save_withdrawal_limit: {
+        Args: {
+          _country: string
+          _currency: string
+          _market: string
+          _max: number
+          _min: number
+          _reason: string
+          _revision: number
+        }
+        Returns: Json
       }
       admin_set_delivery_tariff_active: {
         Args: { _active: boolean; _id: string }
@@ -4992,6 +5017,25 @@ export type Database = {
         Returns: boolean
       }
       withdrawal_day_start: { Args: { _currency?: string }; Returns: string }
+      withdrawal_limit_aoa_required: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          country_code: string | null
+          currency: string
+          market_code: string | null
+          max_daily_amount: number
+          min_amount: number | null
+          revision: number
+          timezone: string
+          updated_at: string
+        }
+        SetofOptions: {
+          from: "*"
+          to: "withdrawal_limits"
+          isOneToOne: true
+          isSetofReturn: false
+        }
+      }
     }
     Enums: {
       affiliate_commission_status: "pending" | "released" | "paid" | "cancelled"
