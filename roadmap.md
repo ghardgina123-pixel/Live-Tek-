@@ -1,6 +1,7 @@
 # Roadmap
 
-- [ ] Pedido 07/12 métricas reais: reutilizar painel, conferir fontes/estados/permissões, ligar indicadores e filtros ao servidor, comparar totais com origem, testar consulta e publicar; sem criar operações fictícias.
+- [x] Pedido 07/12 métricas reais: painel /admin/metricas ligado à base (0023/0024), só leitura e só Gestor Geral; totais conferidos com a origem; 20 testes isolados + 5 de regras aprovados; computador/telemóvel verificados.
+- [ ] Métricas: indicadores comerciais, logística, afiliados e levantamentos estão a zero porque ainda não existem operações reais; valores pagos aguardam confirmação bancária oficial. Publicação pendente de pedido.
 
 - [x] Pedido 07/12 Conjunto 3: migrações 0020/0021 aplicadas, consulta e auditoria reais no painel; 29 testes SQL isolados e 15 validações/regressões aprovados; Gestor Geral e recusa sem permissão verificados, computador/telemóvel sem overflow; publicação solicitada e relatório consolidado entregue.
 
