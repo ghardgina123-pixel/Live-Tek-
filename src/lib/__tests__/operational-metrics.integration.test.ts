@@ -37,7 +37,7 @@ describe.skipIf(!enabled)('Real metrics SQL in disposable PostgreSQL',()=>{
  it('duplicate valid intents do not double a sale',async()=>{expect((await metrics()).totals.sales_completed.count).toBe(1);});
  it('commission is registered sale_credit, not release or rate estimate',async()=>{expect((await metrics()).totals.platform_commissions.amount).toBe(5000);});
  it('no authenticated bank evidence means unknown paid amount',async()=>{expect((await metrics()).bankPaidAmount).toBeNull();});
- it('existing geography limits results and preserves hierarchy',async()=>{const r=await metrics({country,province});expect(r.totals.stores_active.count).toBe(2);expect(r.geography.provinces[0].parent).toBe(country);expect(r.totals.users_registered).toBeUndefined();});
+ it('existing geography limits results and preserves hierarchy',async()=>{const r=await metrics({country,province});expect(r.totals.stores_active.count).toBe(2);expect(r.geography.provinces[0].parent).toBe(country);expect((await metrics()).geography.provinces).toHaveLength(0);expect(r.totals.users_registered).toBeUndefined();});
  it('date filter excludes current registrations without changing lifetime counts',async()=>{const r=await metrics({to:'2021-01-01'});expect(r.totals.users_registered).toBeUndefined();expect(r.overall.users_registered.count).toBe(7);});
  it('drilldown reads concrete source records',async()=>{const r=await metrics({metric:'sales_confirmed'});expect(r.details).toHaveLength(1);expect(r.details[0].source).toBe('orders');expect(r.details[0].amount).toBe(50000);});
  it('plan counts reflect current active subscriptions',async()=>{const r=await metrics();expect(r.plans[0].active).toBe(1);});
