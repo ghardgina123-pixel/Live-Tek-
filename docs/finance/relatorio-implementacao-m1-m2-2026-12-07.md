@@ -158,6 +158,7 @@ Base PostgreSQL local descartável, ambiente limpo e credenciais da aplicação 
 ## Não executado / pendente
 
 - Nenhum convite real foi enviado ou aceite: o Gestor Geral ainda não indicou as pessoas independentes. A fila e o domínio de email estão ativos, mas “na fila” não significa entrega.
-- Aplicação publicada: verificar o resultado da publicação desta versão; os testes autenticados acima foram feitos na pré-visualização ligada à base real.
+- Publicação solicitada e página pública `/convite` confirmada em `https://www.livemarketplece.live/convite`; os testes autenticados do painel foram feitos na pré-visualização ligada à base real, não na página publicada.
+- Verificação básica de segurança após a publicação: nenhum problema encontrado; este resultado não equivale a uma análise profunda de código.
 - Nenhum teste Banco Atlântico, pagamento, levantamento ou confirmação bancária foi executado. Integração depende de documentação e credenciais oficiais.
 - A contenção de referências locais de subscrições foi testada apenas localmente; não foi aplicada nesta fase.
