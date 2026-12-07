@@ -40,13 +40,7 @@ export function AdminWithdrawals() {
 
   const load = useCallback(async () => {
     const [a, b] = await Promise.all([
-      supabase
-        .from("store_withdrawals")
-        .select(
-          "id,store_id,amount_aoa,status,created_at,bank_reference,rejection_reason,destination,stores(name)",
-        )
-        .order("created_at", { ascending: false })
-        .limit(100),
+      supabase.rpc("finance_withdrawal_consultation", { _kind: "store" }),
       supabase
         .from("financial_audit_log")
         .select("id,action,resource_id,previous_state,new_state,result,created_at")

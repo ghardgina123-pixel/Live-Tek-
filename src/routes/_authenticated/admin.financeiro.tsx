@@ -145,7 +145,7 @@ function AdminFinance() {
         _limit: 200,
       }),
       supabase.rpc("admin_payout_requests"),
-      supabase.from("payout_requests").select("id,destination,note").order("created_at", { ascending: false }).limit(200),
+      supabase.rpc("finance_withdrawal_consultation", { _kind: "payout" }),
     ]);
     setLoading(false);
     if (s.error) toast.error(s.error.message);
@@ -154,7 +154,8 @@ function AdminFinance() {
     else setRows((t.data as unknown as Tx[]) ?? []);
     setPayoutError(!!p.error || !!destinations.error);
     if (!p.error && !destinations.error) {
-      const byId = new Map((destinations.data ?? []).map((item) => [item.id, item]));
+      const destinationRows = Array.isArray(destinations.data) ? destinations.data as unknown as { id: string; destination: unknown; note: string | null }[] : [];
+      const byId = new Map(destinationRows.map((item) => [item.id, item]));
       setPayouts(((p.data as unknown as PayoutReq[]) ?? []).map((item) => ({ ...item, ...byId.get(item.id) })));
     }
   }, [status, method, fromISO]);

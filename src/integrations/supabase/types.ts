@@ -4852,6 +4852,10 @@ export type Database = {
         Args: { _id: string; _kind: string; _reason: string }
         Returns: Json
       }
+      finance_withdrawal_consultation: {
+        Args: { _kind: string }
+        Returns: Json
+      }
       fiscal_snapshot_customer: { Args: { _user_id: string }; Returns: Json }
       fiscal_snapshot_platform: {
         Args: Record<PropertyKey, never>

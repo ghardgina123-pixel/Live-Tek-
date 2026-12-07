@@ -16,7 +16,26 @@ CREATE TABLE public.affiliate_accounts(id uuid,user_id uuid,created_at timestamp
 CREATE TABLE public.store_withdrawals(id uuid DEFAULT gen_random_uuid(),store_id uuid,amount_aoa numeric,status text,destination jsonb,created_at timestamptz DEFAULT now(),updated_at timestamptz DEFAULT now());
 CREATE TABLE public.payout_requests(id uuid DEFAULT gen_random_uuid(),user_id uuid,kind text,amount_aoa numeric,status text,destination jsonb,created_at timestamptz DEFAULT now(),updated_at timestamptz DEFAULT now());
 CREATE TABLE public.ledger_entries(id uuid DEFAULT gen_random_uuid(),net_aoa numeric);
-CREATE FUNCTION public.withdrawal_bank_identifier_valid(text) RETURNS boolean LANGUAGE sql IMMUTABLE AS $$ SELECT $1 ~ '^[0-9]{10,30}$' $$;
+CREATE OR REPLACE FUNCTION public.withdrawal_bank_identifier_valid(_identifier text)
+RETURNS boolean LANGUAGE plpgsql IMMUTABLE SET search_path=public AS $$
+DECLARE s text := upper(regexp_replace(coalesce(_identifier,''),'[[:space:]]','','g'));
+ rotated text; ch text; digits text; remainder integer := 0; i integer; j integer;
+BEGIN
+ IF s ~ '^[0-9]{8,34}$' THEN RETURN true; END IF;
+ IF s !~ '^[A-Z]{2}[0-9]{2}[A-Z0-9]{11,30}$' THEN RETURN false; END IF;
+ IF left(s,2)='AO' AND s !~ '^AO[0-9]{23}$' THEN RETURN false; END IF;
+ rotated := substr(s,5)||left(s,4);
+ FOR i IN 1..length(rotated) LOOP
+  ch := substr(rotated,i,1);
+  digits := CASE WHEN ch ~ '[A-Z]' THEN (ascii(ch)-55)::text ELSE ch END;
+  FOR j IN 1..length(digits) LOOP remainder := (remainder*10+substr(digits,j,1)::int)%97; END LOOP;
+ END LOOP;
+ RETURN remainder=1;
+END $$;
+REVOKE ALL ON FUNCTION public.withdrawal_bank_identifier_valid(text) FROM PUBLIC, anon;
+GRANT EXECUTE ON FUNCTION public.withdrawal_bank_identifier_valid(text) TO authenticated, service_role;
+
+
 CREATE TRIGGER audit_immutable BEFORE UPDATE OR DELETE ON public.financial_audit_log FOR EACH ROW EXECUTE FUNCTION public.block_mutation();
 GRANT INSERT ON public.financial_audit_log TO service_role;
 ALTER TABLE public.store_withdrawals ADD bank_reference text, ADD rejection_reason text;

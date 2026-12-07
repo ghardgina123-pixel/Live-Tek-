@@ -52,5 +52,9 @@ it('revogação do membro elimina acesso',async()=>{await db`update staff_member
 it('admin não lê snapshot integral de outro titular',async()=>{expect(await asUser(manager,()=>db`select destination from store_withdrawals`)).toHaveLength(0);});
 it('titular continua a ler o próprio snapshot',async()=>{const [r]=await asUser(finance,()=>db`select destination from store_withdrawals`);expect(r?.['destination'].account).toBe(account);});
 it('consulta administrativa de snapshots é mascarada no servidor',async()=>{const [r]=await asUser(manager,()=>db`select finance_withdrawal_consultation('store') r`);expect(r?.['r'][0].destination.account).toBe('•••• 7890');});
+it('conta sem permissões não consulta beneficiários',async()=>{await expect(list('00000000-0000-4000-8000-000000000006')).rejects.toThrow('not_authorized');});
+it('consulta anónima é recusada',async()=>{await db`select set_config('test.uid','',false)`;await db.unsafe('SET ROLE anon');try{await expect(db`select finance_beneficiaries()` ).rejects.toThrow('permission denied');}finally{await db.unsafe('RESET ROLE');}});
+it('outro titular não lê contas bancárias pessoais',async()=>{expect(await asUser(manager,()=>db`select * from user_payment_accounts`)).toHaveLength(0);});
+it('truncar auditoria é bloqueado',async()=>{await expect(db`truncate financial_audit_log`).rejects.toThrow('immutable_record');});
 it('preserva limites, ledger e snapshots de levantamentos',async()=>{const [r]=await db`select min_withdrawal_aoa() minimum,max_daily_withdrawal_aoa() maximum,(select count(*)::int from ledger_entries) ledger,(select destination->>'account' from store_withdrawals limit 1) destination,has_table_privilege('service_role','financial_audit_log','INSERT') writer`;expect(Number(r?.['minimum'])).toBe(10000);expect(Number(r?.['maximum'])).toBe(200000);expect(r?.['ledger']).toBe(0);expect(r?.['destination']).toBe(account);expect(r?.['writer']).toBe(true);});
 });

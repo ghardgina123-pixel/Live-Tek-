@@ -1,6 +1,6 @@
 # Roadmap
 
-- [ ] Pedido 07/12 Conjunto 3: aplicar consulta mascarada, revelação exclusiva auditada, histórico, filtros e auditoria bancária; validar isoladamente e no painel autenticado; publicar e entregar relatório único.
+- [x] Pedido 07/12 Conjunto 3: migrações 0020/0021 aplicadas, consulta e auditoria reais no painel; 29 testes SQL isolados e 15 validações/regressões aprovados; Gestor Geral e recusa sem permissão verificados, computador/telemóvel sem overflow; publicação solicitada e relatório consolidado entregue.
 
 - [x] Pedido 07/12: M2, M1 e separação de leitura aplicados (0017–0019); painel funcional e /convite ligados; 74 testes M2 e 20 testes conjuntos aprovados em bases descartáveis; Gestor Geral e recusa sem permissão verificados no navegador; 10.000/200.000 AOA inalterados, sem membros, convites ou propostas fictícias.
 - [ ] Convites reais: aguardam indicação das pessoas para revisor inicial de equipa e aprovador exclusivo de limites; nenhum email real foi enviado nem aceite nesta validação.
