@@ -1405,6 +1405,52 @@ export type Database = {
           },
         ]
       }
+      learning_videos: {
+        Row: {
+          audience: string
+          created_at: string
+          created_by: string | null
+          description: string | null
+          id: string
+          is_published: boolean
+          sort_order: number
+          source_type: string
+          storage_path: string | null
+          title: string
+          updated_at: string
+          youtube_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          audience: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          is_published?: boolean
+          sort_order?: number
+          source_type: string
+          storage_path?: string | null
+          title: string
+          updated_at?: string
+          youtube_id?: string | null
+        }
+        Update: {
+          audience?: string
+          created_at?: string
+          created_by?: string | null
+          description?: string | null
+          id?: string
+          is_published?: boolean
+          sort_order?: number
+          source_type?: string
+          storage_path?: string | null
+          title?: string
+          updated_at?: string
+          youtube_id?: string | null
+        }
+        Relationships: []
+      }
       ledger_entries: {
         Row: {
           commission_aoa: number
@@ -2492,6 +2538,7 @@ export type Database = {
           last_seen_at: string | null
           partner_type: Database["public"]["Enums"]["partner_type"] | null
           phone: string | null
+          theme_preference: string
           updated_at: string
         }
         ComputedFields: never
@@ -2507,6 +2554,7 @@ export type Database = {
           last_seen_at?: string | null
           partner_type?: Database["public"]["Enums"]["partner_type"] | null
           phone?: string | null
+          theme_preference?: string
           updated_at?: string
         }
         Update: {
@@ -2521,6 +2569,7 @@ export type Database = {
           last_seen_at?: string | null
           partner_type?: Database["public"]["Enums"]["partner_type"] | null
           phone?: string | null
+          theme_preference?: string
           updated_at?: string
         }
         Relationships: [

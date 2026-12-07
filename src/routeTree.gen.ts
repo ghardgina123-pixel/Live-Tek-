@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AjudaRouteImport } from './routes/ajuda'
+import { Route as AprenderRouteImport } from './routes/aprender'
 import { Route as CadastroRouteImport } from './routes/cadastro'
 import { Route as CarrinhoRouteImport } from './routes/carrinho'
 import { Route as ChatRouteImport } from './routes/chat'
@@ -51,6 +52,7 @@ import { Route as ProdutoIdRouteImport } from './routes/produto.$id'
 import { Route as RastreioOrderIdRouteImport } from './routes/rastreio.$orderId'
 import { Route as ServicosIndexRouteImport } from './routes/servicos.index'
 import { Route as ServicosIdRouteImport } from './routes/servicos.$id'
+import { Route as AuthenticatedAdminAprendizagemRouteImport } from './routes/_authenticated/admin.aprendizagem'
 import { Route as AuthenticatedAdminAuditoriaRouteImport } from './routes/_authenticated/admin.auditoria'
 import { Route as AuthenticatedAdminBeneficiariosRouteImport } from './routes/_authenticated/admin.beneficiarios'
 import { Route as AuthenticatedAdminEquipaRouteImport } from './routes/_authenticated/admin.equipa'
@@ -94,6 +96,11 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
 const AjudaRoute = AjudaRouteImport.update({
   id: '/ajuda',
   path: '/ajuda',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const AprenderRoute = AprenderRouteImport.update({
+  id: '/aprender',
+  path: '/aprender',
   getParentRoute: () => rootRouteImport,
 } as any)
 const CadastroRoute = CadastroRouteImport.update({
@@ -295,6 +302,12 @@ const ServicosIdRoute = ServicosIdRouteImport.update({
   path: '/servicos/$id',
   getParentRoute: () => rootRouteImport,
 } as any)
+const AuthenticatedAdminAprendizagemRoute =
+  AuthenticatedAdminAprendizagemRouteImport.update({
+    id: '/admin/aprendizagem',
+    path: '/admin/aprendizagem',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAdminAuditoriaRoute =
   AuthenticatedAdminAuditoriaRouteImport.update({
     id: '/admin/auditoria',
@@ -473,6 +486,7 @@ const LovableEmailTransactionalSendRoute =
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/ajuda': typeof AjudaRoute
+  '/aprender': typeof AprenderRoute
   '/cadastro': typeof CadastroRoute
   '/carrinho': typeof CarrinhoRoute
   '/chat': typeof ChatRoute
@@ -512,6 +526,7 @@ export interface FileRoutesByFullPath {
   '/rastreio/$orderId': typeof RastreioOrderIdRoute
   '/servicos/$id': typeof ServicosIdRoute
   '/servicos/': typeof ServicosIndexRoute
+  '/admin/aprendizagem': typeof AuthenticatedAdminAprendizagemRoute
   '/admin/auditoria': typeof AuthenticatedAdminAuditoriaRoute
   '/admin/beneficiarios': typeof AuthenticatedAdminBeneficiariosRoute
   '/admin/equipa': typeof AuthenticatedAdminEquipaRoute
@@ -546,6 +561,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/ajuda': typeof AjudaRoute
+  '/aprender': typeof AprenderRoute
   '/cadastro': typeof CadastroRoute
   '/carrinho': typeof CarrinhoRoute
   '/chat': typeof ChatRoute
@@ -584,6 +600,7 @@ export interface FileRoutesByTo {
   '/rastreio/$orderId': typeof RastreioOrderIdRoute
   '/servicos/$id': typeof ServicosIdRoute
   '/servicos': typeof ServicosIndexRoute
+  '/admin/aprendizagem': typeof AuthenticatedAdminAprendizagemRoute
   '/admin/auditoria': typeof AuthenticatedAdminAuditoriaRoute
   '/admin/beneficiarios': typeof AuthenticatedAdminBeneficiariosRoute
   '/admin/equipa': typeof AuthenticatedAdminEquipaRoute
@@ -620,6 +637,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/ajuda': typeof AjudaRoute
+  '/aprender': typeof AprenderRoute
   '/cadastro': typeof CadastroRoute
   '/carrinho': typeof CarrinhoRoute
   '/chat': typeof ChatRoute
@@ -659,6 +677,7 @@ export interface FileRoutesById {
   '/rastreio/$orderId': typeof RastreioOrderIdRoute
   '/servicos/$id': typeof ServicosIdRoute
   '/servicos/': typeof ServicosIndexRoute
+  '/_authenticated/admin/aprendizagem': typeof AuthenticatedAdminAprendizagemRoute
   '/_authenticated/admin/auditoria': typeof AuthenticatedAdminAuditoriaRoute
   '/_authenticated/admin/beneficiarios': typeof AuthenticatedAdminBeneficiariosRoute
   '/_authenticated/admin/equipa': typeof AuthenticatedAdminEquipaRoute
@@ -695,6 +714,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/ajuda'
+    | '/aprender'
     | '/cadastro'
     | '/carrinho'
     | '/chat'
@@ -734,6 +754,7 @@ export interface FileRouteTypes {
     | '/rastreio/$orderId'
     | '/servicos/$id'
     | '/servicos/'
+    | '/admin/aprendizagem'
     | '/admin/auditoria'
     | '/admin/beneficiarios'
     | '/admin/equipa'
@@ -768,6 +789,7 @@ export interface FileRouteTypes {
   to:
     | '/'
     | '/ajuda'
+    | '/aprender'
     | '/cadastro'
     | '/carrinho'
     | '/chat'
@@ -806,6 +828,7 @@ export interface FileRouteTypes {
     | '/rastreio/$orderId'
     | '/servicos/$id'
     | '/servicos'
+    | '/admin/aprendizagem'
     | '/admin/auditoria'
     | '/admin/beneficiarios'
     | '/admin/equipa'
@@ -841,6 +864,7 @@ export interface FileRouteTypes {
     | '/'
     | '/_authenticated'
     | '/ajuda'
+    | '/aprender'
     | '/cadastro'
     | '/carrinho'
     | '/chat'
@@ -880,6 +904,7 @@ export interface FileRouteTypes {
     | '/rastreio/$orderId'
     | '/servicos/$id'
     | '/servicos/'
+    | '/_authenticated/admin/aprendizagem'
     | '/_authenticated/admin/auditoria'
     | '/_authenticated/admin/beneficiarios'
     | '/_authenticated/admin/equipa'
@@ -916,6 +941,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AjudaRoute: typeof AjudaRoute
+  AprenderRoute: typeof AprenderRoute
   CadastroRoute: typeof CadastroRoute
   CarrinhoRoute: typeof CarrinhoRoute
   ChatRoute: typeof ChatRoute
@@ -974,6 +1000,13 @@ declare module '@tanstack/react-router' {
       path: '/ajuda'
       fullPath: '/ajuda'
       preLoaderRoute: typeof AjudaRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/aprender': {
+      id: '/aprender'
+      path: '/aprender'
+      fullPath: '/aprender'
+      preLoaderRoute: typeof AprenderRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/cadastro': {
@@ -1249,6 +1282,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ServicosIdRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/_authenticated/admin/aprendizagem': {
+      id: '/_authenticated/admin/aprendizagem'
+      path: '/admin/aprendizagem'
+      fullPath: '/admin/aprendizagem'
+      preLoaderRoute: typeof AuthenticatedAdminAprendizagemRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/admin/auditoria': {
       id: '/_authenticated/admin/auditoria'
       path: '/admin/auditoria'
@@ -1500,6 +1540,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedPagamentosRoute: typeof AuthenticatedPagamentosRoute
   AuthenticatedSegurancaRoute: typeof AuthenticatedSegurancaRoute
   AuthenticatedTransportadorRoute: typeof AuthenticatedTransportadorRoute
+  AuthenticatedAdminAprendizagemRoute: typeof AuthenticatedAdminAprendizagemRoute
   AuthenticatedAdminAuditoriaRoute: typeof AuthenticatedAdminAuditoriaRoute
   AuthenticatedAdminBeneficiariosRoute: typeof AuthenticatedAdminBeneficiariosRoute
   AuthenticatedAdminEquipaRoute: typeof AuthenticatedAdminEquipaRoute
@@ -1529,6 +1570,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPagamentosRoute: AuthenticatedPagamentosRoute,
   AuthenticatedSegurancaRoute: AuthenticatedSegurancaRoute,
   AuthenticatedTransportadorRoute: AuthenticatedTransportadorRoute,
+  AuthenticatedAdminAprendizagemRoute: AuthenticatedAdminAprendizagemRoute,
   AuthenticatedAdminAuditoriaRoute: AuthenticatedAdminAuditoriaRoute,
   AuthenticatedAdminBeneficiariosRoute: AuthenticatedAdminBeneficiariosRoute,
   AuthenticatedAdminEquipaRoute: AuthenticatedAdminEquipaRoute,
@@ -1562,6 +1604,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AjudaRoute: AjudaRoute,
+  AprenderRoute: AprenderRoute,
   CadastroRoute: CadastroRoute,
   CarrinhoRoute: CarrinhoRoute,
   ChatRoute: ChatRoute,

@@ -1,6 +1,6 @@
 import { brandMeta } from "@/lib/brand-meta";
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft, Mail, MessageCircle, Phone } from "lucide-react";
+import { ArrowLeft, Mail, MessageCircle, Phone , GraduationCap } from "lucide-react";
 import { AppShell } from "@/components/AppShell";
 
 export const Route = createFileRoute("/ajuda")({
@@ -49,6 +49,10 @@ function Ajuda() {
           <Phone size={18} className="text-primary" />
           <div><p className="text-sm font-semibold">Telefone</p><p className="text-xs text-muted-foreground">+244 957 078 313</p></div>
         </a>
+        <Link to="/aprender" className="flex items-center gap-3 rounded-xl border border-border bg-card p-3">
+          <GraduationCap size={18} className="text-violet" />
+          <div><p className="text-sm font-semibold">Centro de Aprendizagem</p><p className="text-xs text-muted-foreground">Vídeos de orientação para cada tipo de utilizador</p></div>
+        </Link>
         <Link to="/como-vender" className="flex items-center gap-3 rounded-xl border border-border p-3">
           <MessageCircle size={18} className="text-primary" />
           <div><p className="text-sm font-semibold">Como vender no Live Teká</p><p className="text-xs text-muted-foreground">Lojas, serviços, comissões, pagamentos e afiliados</p></div>

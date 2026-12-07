@@ -4,6 +4,7 @@ import { useRouter } from "@tanstack/react-router";
 import type { Session, User } from "@supabase/supabase-js";
 import { supabase } from "@/integrations/supabase/client";
 import { langStore } from "@/lib/i18n";
+import { syncThemeFromAccount } from "@/lib/theme";
 import { captureRefFromUrl, consumePendingReferral } from "@/lib/affiliate";
 import { toast } from "sonner";
 
@@ -31,6 +32,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setSession(s);
       if (s) {
         void langStore.syncFromAccount();
+        void syncThemeFromAccount(s.user.id);
         void consumePendingReferral();
       }
       router.invalidate();

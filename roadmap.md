@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Pedido 07/12 visual: nova paleta azul-marinho/violeta, navegação lateral no computador, tema claro/escuro/automático guardado por conta, Centro de Aprendizagem (/aprender) e gestão de vídeos (/admin/aprendizagem), fotografia do produto com pré-visualização/validação/remoção. Estilo das referências aplicado a todos os ecrãs.
+- [ ] Visual: reformulação página a página dos painéis (lojista, gestão, finanças) com banner de boas-vindas, atividade recente e ações rápidas; testar gestão de vídeos e envio de fotografia com sessão de admin/lojista real.
+
 - [x] Pedido 07/12 métricas reais: painel /admin/metricas ligado à base (0023/0024), só leitura e só Gestor Geral; totais conferidos com a origem; 20 testes isolados + 5 de regras aprovados; computador/telemóvel verificados.
 - [ ] Métricas: indicadores comerciais, logística, afiliados e levantamentos estão a zero porque ainda não existem operações reais; valores pagos aguardam confirmação bancária oficial. Publicação solicitada às 14:3x UTC; aguarda confirmação.
 

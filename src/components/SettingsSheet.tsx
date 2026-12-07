@@ -6,11 +6,12 @@ import {
 import {
   User as UserIcon, MapPin, ShieldCheck, Languages, ShoppingBag, Heart, CreditCard,
   Users, Store as StoreIcon, Package, ClipboardList, Wallet, Sparkles, HelpCircle,
-  FileText, LogOut, ChevronRight, ShieldAlert,
+  FileText, LogOut, ChevronRight, ShieldAlert, GraduationCap, Video,
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { useT } from "@/lib/i18n";
+import { ThemeToggle } from "@/components/ThemeToggle";
 
 type Props = { trigger: React.ReactNode };
 
@@ -49,6 +50,11 @@ export function SettingsSheet({ trigger }: Props) {
           </SheetDescription>
         </SheetHeader>
 
+        <div className="px-4 pb-1">
+          <h3 className="pb-2 text-[10px] font-bold uppercase tracking-wider text-muted-foreground">Aparência</h3>
+          <ThemeToggle />
+        </div>
+
         <Section title={t("s_minha_conta")}>
           <Row icon={UserIcon} label={t("s_editar_perfil")} to="/editar-perfil" onClick={close} />
           <Row icon={MapPin} label={t("s_enderecos_para_entrega")} to="/enderecos" onClick={close} />
@@ -78,6 +84,7 @@ export function SettingsSheet({ trigger }: Props) {
         </Section>
 
         <Section title={t("s_suporte")}>
+          <Row icon={GraduationCap} label="Centro de Aprendizagem" to="/aprender" onClick={close} />
           <Row icon={HelpCircle} label={t("s_ajuda_e_suporte")} to="/ajuda" onClick={close} />
           <Row icon={FileText} label={t("s_termos_e_privacidade")} to="/termos" onClick={close} />
         </Section>
@@ -85,6 +92,7 @@ export function SettingsSheet({ trigger }: Props) {
         {isAdmin && (
           <Section title={t("s_administracao")}>
             <Row icon={ShieldAlert} label={t("s_aprovar_crm_premium")} to="/admin-crm" onClick={close} />
+            <Row icon={Video} label="Vídeos de ajuda" to="/admin/aprendizagem" onClick={close} />
           </Section>
         )}
 

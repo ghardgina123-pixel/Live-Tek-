@@ -10,6 +10,9 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
 import { StorageImage, uploadToBucket } from "@/lib/storage";
+
+const PRODUCT_IMAGE_TYPES = ["image/jpeg", "image/png", "image/webp"];
+const PRODUCT_IMAGE_MAX = 5 * 1024 * 1024;
 import { toast } from "sonner";
 import { productSchema } from "@/lib/schemas";
 import { useT } from "@/lib/i18n";
@@ -138,6 +141,15 @@ function ProductForm({ storeId, initial, onDone }: { storeId: string; initial: P
     height_cm: initial?.height_cm != null ? String(initial.height_cm) : "",
   });
   const [imageFile, setImageFile] = useState<File | null>(null);
+  const [removeImage, setRemoveImage] = useState(false);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const pickImage = (f: File | null) => {
+    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    if (!f) { setImageFile(null); setPreviewUrl(null); return; }
+    if (!PRODUCT_IMAGE_TYPES.includes(f.type)) { toast.error("Formato não suportado. Use JPG, PNG ou WebP."); return; }
+    if (f.size > PRODUCT_IMAGE_MAX) { toast.error("A fotografia excede 5 MB."); return; }
+    setImageFile(f); setRemoveImage(false); setPreviewUrl(URL.createObjectURL(f));
+  };
   const [busy, setBusy] = useState(false);
 
   // Campos vazios ficam sem dados (null); nunca inventamos medidas.
@@ -161,14 +173,15 @@ function ProductForm({ storeId, initial, onDone }: { storeId: string; initial: P
 
     setBusy(true);
     try {
-      let image_url = initial?.image_url ?? null;
+      let image_url = removeImage ? null : initial?.image_url ?? null;
       if (imageFile) {
         const { data: u } = await supabase.auth.getUser();
         if (!u.user) throw new Error("Não autenticado");
         const ext = imageFile.name.split(".").pop() || "png";
         const path = `${u.user.id}/${storeId}/${Date.now()}.${ext}`;
         // Guardamos apenas o caminho; a URL assinada é gerada na leitura.
-        await uploadToBucket("product-images", path, imageFile);
+        try { await uploadToBucket("product-images", path, imageFile); }
+        catch { throw new Error("Falha no envio da fotografia. Verifique a ligação e tente novamente."); }
         image_url = path;
       }
       const payload = {
@@ -240,7 +253,23 @@ function ProductForm({ storeId, initial, onDone }: { storeId: string; initial: P
       <p className="text-[10px] text-muted-foreground">Deixe em branco se ainda não souber. Nada é inventado pelo sistema.</p>
 
       <Field label={t("s_imagem")}>
-        <Input type="file" accept="image/*" onChange={(e) => setImageFile(e.target.files?.[0] ?? null)} />
+        <div className="grid grid-cols-[96px_minmax(0,1fr)] items-center gap-3 rounded-xl border border-dashed border-border bg-muted/40 p-3">
+          <div className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-lg bg-card text-2xl">
+            {previewUrl ? <img src={previewUrl} alt="Pré-visualização" className="h-full w-full object-cover" />
+              : initial?.image_url && !removeImage ? <StorageImage bucket="product-images" path={initial.image_url} alt="Fotografia atual" className="h-full w-full object-cover" />
+              : "📷"}
+          </div>
+          <div className="min-w-0 space-y-2">
+            <label className="inline-flex h-9 cursor-pointer items-center rounded-lg bg-primary px-3 text-xs font-semibold text-primary-foreground">
+              {previewUrl || (initial?.image_url && !removeImage) ? "Substituir fotografia" : "Escolher fotografia"}
+              <input type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => { pickImage(e.target.files?.[0] ?? null); e.target.value = ""; }} />
+            </label>
+            {(previewUrl || (initial?.image_url && !removeImage)) && (
+              <button type="button" className="block text-xs font-medium text-destructive" onClick={() => { pickImage(null); setRemoveImage(true); }}>Remover fotografia</button>
+            )}
+            <p className="text-[10px] text-muted-foreground">JPG, PNG ou WebP até 5 MB. A fotografia é a imagem principal do produto.</p>
+          </div>
+        </div>
       </Field>
       <Button type="submit" disabled={busy} className="w-full">{busy ? <Loader2 className="animate-spin" /> : initial ? t("s_salvar_alteracoes") : t("s_cadastrar")}</Button>
     </form>
