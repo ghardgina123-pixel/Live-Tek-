@@ -16,3 +16,5 @@
 
 - M2 invitation proposals enqueue tokens only inside the database RPC, return metadata only, and keep recipient/delivery helpers private; reuse the existing transactional queue and suppression checks — why: browser-callable RPCs must never expose raw invitation secrets.
 - M2 bootstrap uses an explicit team-review-only role, a verified nominated UUID and irreversible accepted-invitation evidence; never seed a member — why: independent setup must not depend on a nonexistent reviewer or reopen after revocation.
+
+- M2-only integration tests use a disposable Unix-socket PostgreSQL cluster with TCP disabled and a cleared environment; never invoke the combined M1/M2 suite for M2-only authorization — why: test permission must not execute unapproved M1 or touch shared services.

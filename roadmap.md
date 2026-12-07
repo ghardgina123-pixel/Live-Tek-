@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Pedido 06/12: executar exclusivamente M2 consolidado numa base PostgreSQL local descartável; testar RPC/RLS, bootstrap, tokens, concorrência e auditoria; corrigir proposta se necessário e entregar resultados reais; sem M1, produção ou email real.
+
 - [x] Pedido 04/12 retomado: M2 completo corrigido e relatório entregue para revisão; bootstrap de equipa sem aprovador prévio, identidade vinculada, tokens internos, supressão de emails e auditoria preservada. 29 verificações de conteúdo aprovadas; sintaxe de 68 instruções e 15 definições analisada sem executar SQL. 16 testes de integração NÃO executados. Nenhum SQL/dado real alterado.
 - [ ] M2 corrigido: aguarda nova revisão/autorização expressa, autorização para ensaio descartável e integração da página /convite/envio real; primeiro revisor de equipa e aprovador de limites independentes ainda não indicados.
 - [ ] Compatibilidade M1: revisão independente encontrou revogação de INSERT da auditoria e mudança de acesso em M1; M1 não foi alterado nem aplicado nesta correção exclusiva de M2. Rever antes de qualquer aplicação conjunta.

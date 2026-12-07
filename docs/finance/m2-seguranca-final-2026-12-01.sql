@@ -171,7 +171,7 @@ CREATE POLICY staff_changes_read ON public.staff_change_requests FOR SELECT TO a
 
 CREATE FUNCTION public.admin_request_staff_change(_operation text,_payload jsonb,_reason text) RETURNS jsonb
 LANGUAGE plpgsql SECURITY DEFINER SET search_path=pg_catalog,pg_temp AS $fn$
-DECLARE a uuid; id uuid; m public.staff_members; r public.staff_roles; perms text[]; c text;
+DECLARE a uuid; request_id uuid; m public.staff_members; r public.staff_roles; perms text[]; c text;
 BEGIN
  a:=public.staff_authorize('team.manage');
  IF _reason IS NULL OR length(btrim(_reason))<3 OR length(_reason)>2000 OR _payload IS NULL
@@ -205,9 +205,9 @@ BEGIN
  IF NOT public.staff_inviter_valid(a) AND EXISTS(
   SELECT 1 FROM unnest(perms) p WHERE NOT public.staff_can(p)) THEN RAISE EXCEPTION 'delegation_ceiling'; END IF;
  INSERT INTO public.staff_change_requests(operation,payload,requested_by,reason)
- VALUES(_operation,_payload,a,btrim(_reason)) RETURNING staff_change_requests.id INTO id;
- PERFORM public.fin_audit('team.change.requested','staff_roles',id::text,NULL,_payload::text,'ok',NULL,jsonb_build_object('reason',_reason));
- RETURN jsonb_build_object('ok',true,'request_id',id,'status','pending');
+ VALUES(_operation,_payload,a,btrim(_reason)) RETURNING staff_change_requests.id INTO request_id;
+ PERFORM public.fin_audit('team.change.requested','staff_roles',request_id::text,NULL,_payload::text,'ok',NULL,jsonb_build_object('reason',_reason));
+ RETURN jsonb_build_object('ok',true,'request_id',request_id,'status','pending');
 END $fn$;
 
 CREATE FUNCTION public.admin_review_staff_change(_id uuid,_approve boolean,_reason text) RETURNS jsonb
