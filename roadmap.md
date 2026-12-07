@@ -85,3 +85,5 @@
 - [x] Remover textos/botões grandes no centro do vídeo do estúdio.
 - [x] Corrigir o erro de RLS ao enviar mensagens em `live_messages` (lojista dono da live).
 - [x] Corrigir o chat do estúdio: sem texto vazio sobre o vídeo, caixa fixa em baixo, texto digitado branco.
+
+- [ ] Pedido 07/12 alertas bancários: SQL completo e verificações estáticas preparados; aplicação e testes funcionais aguardam aprovação expressa do SQL conforme regra permanente de revisão financeira.

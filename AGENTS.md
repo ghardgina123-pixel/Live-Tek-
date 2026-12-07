@@ -19,3 +19,4 @@
 
 - M2-only integration tests use a disposable Unix-socket PostgreSQL cluster with TCP disabled and a cleared environment; never invoke the combined M1/M2 suite for M2-only authorization — why: test permission must not execute unapproved M1 or touch shared services.
 - Financial consultation uses finance.view-checked RPC projections over existing sources; only staff_inviter_valid may reveal full bank data with an atomic fin_audit entry, never cache revealed data — why: masking and audit must hold against direct calls, not just UI controls.
+- Bank-access anomaly alerts must run atomically from the full-disclosure audit, reuse user_notifications and serialize disclosure RPCs before auditing; why: direct RPC calls and concurrent accesses must not bypass detection or expose secrets in notifications.
