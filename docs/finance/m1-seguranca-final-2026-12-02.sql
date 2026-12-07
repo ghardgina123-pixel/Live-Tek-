@@ -272,7 +272,11 @@ ALTER POLICY fin_audit_select_admin ON public.financial_audit_log USING(
 -- fila imutável do M2. SELECT de serviço permanece, sem poder contornar a dupla autorização.
 REVOKE INSERT,UPDATE,DELETE,TRUNCATE ON public.withdrawal_limits
   FROM PUBLIC,anon,authenticated,service_role;
-REVOKE INSERT,UPDATE,DELETE,TRUNCATE ON public.financial_audit_log
+-- Preservar INSERT de service_role: escritores existentes e processos de serviço
+-- continuam a usar a auditoria central. Apenas clientes anónimos/autenticados não
+-- podem inserir diretamente; fin_audit permanece SECURITY DEFINER e inalterado.
+REVOKE INSERT ON public.financial_audit_log FROM PUBLIC,anon,authenticated;
+REVOKE UPDATE,DELETE,TRUNCATE ON public.financial_audit_log
   FROM PUBLIC,anon,authenticated,service_role;
 
 -- Deliberadamente ausentes: CREATE/REPLACE de request_store_withdrawal, request_payout,

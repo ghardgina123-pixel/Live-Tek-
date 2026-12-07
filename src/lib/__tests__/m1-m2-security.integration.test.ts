@@ -51,6 +51,12 @@ describe('M1/M2 proposal static safety', () => {
       expect(sql).not.toContain(`CREATE OR REPLACE FUNCTION public.${name}`);
     }
   });
+  it('M1 preserves service-role INSERT on the existing financial audit', () => {
+    const sql = readFileSync('docs/finance/m1-seguranca-final-2026-12-02.sql', 'utf8');
+    expect(sql).toContain('REVOKE INSERT ON public.financial_audit_log FROM PUBLIC,anon,authenticated;');
+    expect(sql).not.toMatch(/REVOKE\s+INSERT[^;]*financial_audit_log[^;]*service_role/is);
+    expect(sql).not.toContain('CREATE OR REPLACE FUNCTION public.fin_audit');
+  });
   it('M1 preserves transaction-stable now() for the Luanda daily boundary', () => {
     const sql = readFileSync('docs/finance/m1-seguranca-final-2026-12-02.sql', 'utf8');
     expect(sql).toContain("RETURN date_trunc('day',now() AT TIME ZONE r.timezone) AT TIME ZONE r.timezone;");

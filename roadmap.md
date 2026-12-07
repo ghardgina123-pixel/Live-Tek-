@@ -1,6 +1,7 @@
 # Roadmap
 
-- [ ] Pedido 06/12: executar exclusivamente M2 consolidado numa base PostgreSQL local descartável; testar RPC/RLS, bootstrap, tokens, concorrência e auditoria; corrigir proposta se necessário e entregar resultados reais; sem M1, produção ou email real.
+- [ ] Pedido 07/12: aplicar M2 e depois M1 corrigido na base real; ligar funções, convites, membros, revisões, limites e auditoria ao painel; criar /convite; testar isoladamente e no painel sem dados financeiros fictícios, sem atribuir revisores/aprovadores e sem alterar 10.000/200.000 AOA.
+- [x] Pedido 06/12: M2 consolidado ensaiado exclusivamente em PostgreSQL local descartável; 47 testes PostgreSQL e 26 verificações estáticas aprovados após correção; sem M1, produção ou email real.
 
 - [x] Pedido 04/12 retomado: M2 completo corrigido e relatório entregue para revisão; bootstrap de equipa sem aprovador prévio, identidade vinculada, tokens internos, supressão de emails e auditoria preservada. 29 verificações de conteúdo aprovadas; sintaxe de 68 instruções e 15 definições analisada sem executar SQL. 16 testes de integração NÃO executados. Nenhum SQL/dado real alterado.
 - [ ] M2 corrigido: aguarda nova revisão/autorização expressa, autorização para ensaio descartável e integração da página /convite/envio real; primeiro revisor de equipa e aprovador de limites independentes ainda não indicados.
