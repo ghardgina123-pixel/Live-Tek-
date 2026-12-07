@@ -80,7 +80,7 @@ function AcceptInvitationPage() {
             <CheckCircle2 className="text-primary" size={36} />
             <h2 className="text-lg font-semibold">Convite aceite</h2>
             <p className="text-sm text-muted-foreground">A sua conta já tem as permissões autorizadas. O token foi invalidado.</p>
-            <Button asChild className="w-full"><Link to="/admin/equipa">Abrir gestão de equipa</Link></Button>
+            <Button asChild className="w-full"><Link to="/perfil">Ir para o meu perfil</Link></Button>
           </div>
         ) : !token ? (
           <div className="mt-6 space-y-3" role="alert">

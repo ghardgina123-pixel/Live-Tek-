@@ -363,6 +363,16 @@ describe.skipIf(!enabled)('M2 only — disposable PostgreSQL, no M1, no real ema
       const [r]=await db`select version from staff_members where user_id=${person}`; expect(String(r?.['version'])).toBe('2');
     } finally {await other.end();}
   });
+  it('48 team reviewer cannot read limit proposals; only author and limit reviewer can', async () => {
+    await bootstrap();
+    const i=await invite('limit.reviewer@local.test'); await session(limits,()=>db`select accept_staff_invite(${i.token})`);
+    await db`select set_config('test.uid',${manager},false)`;
+    await db`insert into staff_change_requests(operation,payload,requested_by,reason) values('limits.change','{"currency":"AOA"}',${manager},'LOCAL VISIBILITY TEST')`;
+    await db`select set_config('test.uid','',false)`;
+    expect(await session(reviewer,()=>db`select id from staff_change_requests`)).toHaveLength(0);
+    expect(await session(manager,()=>db`select id from staff_change_requests`)).toHaveLength(1);
+    expect(await session(limits,()=>db`select id from staff_change_requests`)).toHaveLength(1);
+  });
   it('42 no M1, financial changes, subscriptions or administrator promotion', async () => {
     await bootstrap(); const id=await request(); await decision(id);
     const [r]=await db`select (select count(*)::int from user_roles where role='admin') as admins,(select min_amount::int from withdrawal_limits where currency='AOA') as min,(select max_daily_amount::int from withdrawal_limits where currency='AOA') as max,(select timezone from withdrawal_limits where currency='AOA') as timezone,(select count(*)::int from store_subscriptions) as subscriptions,to_regprocedure('admin_save_withdrawal_limit(text,text,text,numeric,numeric,bigint,text)') is null as no_m1`;

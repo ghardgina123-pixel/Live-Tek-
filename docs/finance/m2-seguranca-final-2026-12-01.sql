@@ -166,7 +166,8 @@ CREATE POLICY staff_roles_read ON public.staff_roles FOR SELECT TO authenticated
 CREATE POLICY staff_members_read ON public.staff_members FOR SELECT TO authenticated
  USING(user_id=(select auth.uid()) OR (select public.staff_can('team.read')));
 CREATE POLICY staff_changes_read ON public.staff_change_requests FOR SELECT TO authenticated
- USING(requested_by=(select auth.uid()) OR (select public.staff_can('team.read'))
+ USING(requested_by=(select auth.uid())
+ OR (operation<>'limits.change' AND (select public.staff_can('team.read')))
  OR (operation='limits.change' AND (select public.staff_can('limits.review'))));
 
 CREATE FUNCTION public.admin_request_staff_change(_operation text,_payload jsonb,_reason text) RETURNS jsonb
