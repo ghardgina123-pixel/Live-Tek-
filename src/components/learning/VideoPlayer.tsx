@@ -1,17 +1,19 @@
 import { useEffect, useRef, useState } from "react";
 import { Loader2 } from "lucide-react";
-import { signStorageUrl } from "@/lib/storage";
+import { useServerFn } from "@tanstack/react-start";
+import { getLearningVideoUrl } from "@/lib/learning-video.functions";
 import { savePosition, savedPosition, type LearningVideo } from "@/lib/learning";
 
 export function VideoPlayer({ video }: { video: LearningVideo }) {
   const [src, setSrc] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
   const ref = useRef<HTMLVideoElement>(null);
+  const getUrl = useServerFn(getLearningVideoUrl);
 
   useEffect(() => {
     setSrc(null); setFailed(false);
     if (video.source_type === "upload" && video.storage_path) {
-      signStorageUrl("learning-videos", video.storage_path).then((u) => (u ? setSrc(u) : setFailed(true)));
+      getUrl({ data: { id: video.id } }).then((r) => (r.url ? setSrc(r.url) : setFailed(true))).catch(() => setFailed(true));
     }
   }, [video.id]);
 
