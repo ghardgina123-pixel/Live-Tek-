@@ -301,7 +301,7 @@ function Home() {
             <div className="grid grid-cols-2 gap-3 md:grid-cols-4 lg:grid-cols-6 lg:gap-4">
               {feed.map((p) => (
                 <Link key={p.id} to="/produto/$id" params={{ id: p.id }} className="overflow-hidden rounded-2xl bg-card shadow-[var(--shadow-soft)]">
-                  <div className="flex h-32 items-center justify-center bg-accent text-5xl">{p.emoji}</div>
+                  <div className="flex h-32 items-center justify-center bg-brand-soft text-5xl">{p.emoji}</div>
                   <div className="p-2.5">
                     <p className="line-clamp-2 text-xs font-medium text-foreground">{p.name}</p>
                     <div className="mt-1 flex items-baseline gap-1">
@@ -319,7 +319,7 @@ function Home() {
         )}
       </section>
 
-      <footer className="mx-5 mb-8 lg:mx-10 rounded-2xl bg-secondary p-5 text-center text-xs text-secondary-foreground">
+      <footer className="mx-5 mb-8 lg:mx-10 rounded-2xl bg-brand p-5 text-center text-xs text-brand-foreground">
         <p className="font-bold tracking-wide">LIVE TEKÁ — A Plataforma de Venda em Tempo Real</p>
         <p className="mt-1 text-[11px] opacity-80">Compre, converse e receba em tempo real.</p>
         <div className="mt-3 space-y-1 text-[11px]">

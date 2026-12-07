@@ -1,5 +1,7 @@
 # Roadmap
 
+- [x] Pedido 07/12 16:16: restaurar verde/branco nos fundos de marca, destaques e navegação ativa; preservar botões, textos e funcionalidades; verificar computador e telemóvel em ambos os temas.
+
 - [x] Pedido 07/12 visual: nova paleta azul-marinho/violeta, navegação lateral no computador, tema claro/escuro/automático guardado por conta, Centro de Aprendizagem (/aprender) e gestão de vídeos (/admin/aprendizagem), fotografia do produto com pré-visualização/validação/remoção. Estilo das referências aplicado a todos os ecrãs.
 - [ ] Visual: reformulação página a página dos painéis (lojista, gestão, finanças) com banner de boas-vindas, atividade recente e ações rápidas; testar gestão de vídeos e envio de fotografia com sessão de admin/lojista real.
 

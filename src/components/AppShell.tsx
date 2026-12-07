@@ -67,7 +67,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                     to={to}
                     className="relative flex flex-col items-center gap-1 py-3 text-[10px]"
                   >
-                    <div className={active ? "text-primary" : "text-muted-foreground"}>
+                    <div className={active ? "text-brand" : "text-muted-foreground"}>
                       <Icon size={20} strokeWidth={active ? 2.4 : 1.8} />
                       {to === "/carrinho" && count > 0 && (
                         <span className="absolute right-[calc(50%-18px)] top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--live)] px-1 text-[9px] font-bold text-white">
@@ -76,7 +76,7 @@ export function AppShell({ children }: { children: ReactNode }) {
                       )}
                     </div>
                     <span
-                      className={`truncate ${active ? "font-semibold text-primary" : "text-muted-foreground"}`}
+                      className={`truncate ${active ? "font-semibold text-brand" : "text-muted-foreground"}`}
                     >
                       {label}
                     </span>

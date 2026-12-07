@@ -101,8 +101,8 @@ function Afiliados() {
         <h1 className="text-lg font-semibold">Programa de Afiliados</h1>
       </header>
       <div className="px-5 py-6">
-        <div className="rounded-2xl bg-gradient-to-br from-primary/10 to-accent p-5">
-          <Users className="text-primary" size={28} />
+        <div className="rounded-2xl bg-brand-soft p-5">
+          <Users className="text-brand" size={28} />
           <h2 className="mt-3 text-lg font-bold">Indique e ganhe</h2>
           <p className="mt-1 text-sm text-muted-foreground">
             Convide amigos e lojas para a Live Teká e receba comissão sobre cada venda realizada por eles.

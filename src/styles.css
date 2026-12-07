@@ -52,6 +52,9 @@
   --color-gold-light: var(--gold-light);
   --color-gold-foreground: var(--gold-foreground);
   --color-primary-glow: var(--primary-glow);
+  --color-brand: var(--brand);
+  --color-brand-foreground: var(--brand-foreground);
+  --color-brand-soft: var(--brand-soft);
   --color-violet: var(--violet);
   --color-info: var(--info);
   --color-success: var(--success);
@@ -73,7 +76,7 @@
 
 :root {
   --radius: 0.75rem;
-  --background: oklch(0.985 0.004 260);
+  --background: oklch(0.985 0.004 145);
   --foreground: oklch(0.2 0.03 262);
   --card: oklch(1 0 0);
   --card-foreground: oklch(0.2 0.03 262);
@@ -98,8 +101,11 @@
   --input: oklch(0.91 0.01 260);
   --ring: oklch(0.5 0.19 262);
   --live: oklch(0.62 0.24 22);
-  --gradient-brand: linear-gradient(115deg, oklch(0.26 0.08 265) 0%, oklch(0.45 0.19 265) 55%, oklch(0.55 0.22 293) 100%);
-  --gradient-brand-soft: linear-gradient(115deg, oklch(0.93 0.04 265) 0%, oklch(0.95 0.035 293) 100%);
+  --brand: oklch(0.48 0.15 145);
+  --brand-foreground: oklch(0.99 0 0);
+  --brand-soft: oklch(0.95 0.035 145);
+  --gradient-brand: linear-gradient(110deg, oklch(0.4 0.13 145) 0%, oklch(0.5 0.16 145) 55%, oklch(0.53 0.17 145) 100%);
+  --gradient-brand-soft: linear-gradient(110deg, oklch(0.9 0.06 145) 0%, oklch(0.95 0.035 145) 70%, oklch(0.99 0.01 145) 100%);
   --gradient-live: linear-gradient(135deg, oklch(0.62 0.24 22), oklch(0.55 0.22 350));
   --gold: oklch(0.773 0.139 78.4);
   --gold-strong: oklch(0.767 0.139 91.1);
@@ -114,14 +120,14 @@
   --chart-3: oklch(0.62 0.12 205);
   --chart-4: oklch(0.75 0.15 75);
   --chart-5: oklch(0.6 0.15 150);
-  --sidebar: oklch(0.22 0.05 265);
-  --sidebar-foreground: oklch(0.92 0.01 260);
-  --sidebar-primary: oklch(0.62 0.2 285);
+  --sidebar: oklch(0.25 0.055 145);
+  --sidebar-foreground: oklch(0.95 0.01 145);
+  --sidebar-primary: var(--brand);
   --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent: oklch(0.29 0.06 265);
+  --sidebar-accent: oklch(0.32 0.065 145);
   --sidebar-accent-foreground: oklch(0.99 0 0);
   --sidebar-border: oklch(1 0 0 / 8%);
-  --sidebar-ring: oklch(0.62 0.2 285);
+  --sidebar-ring: var(--brand);
 }
 
 .dark {
@@ -149,22 +155,25 @@
   --border: oklch(1 0 0 / 10%);
   --input: oklch(1 0 0 / 14%);
   --ring: oklch(0.66 0.17 262);
-  --gradient-brand: linear-gradient(115deg, oklch(0.24 0.05 265) 0%, oklch(0.36 0.13 265) 55%, oklch(0.42 0.16 293) 100%);
-  --gradient-brand-soft: linear-gradient(115deg, oklch(0.26 0.03 265) 0%, oklch(0.28 0.04 293) 100%);
+  --brand: oklch(0.74 0.16 145);
+  --brand-foreground: oklch(0.18 0.035 145);
+  --brand-soft: oklch(0.27 0.045 145);
+  --gradient-brand: linear-gradient(110deg, oklch(0.28 0.065 145) 0%, oklch(0.36 0.1 145) 55%, oklch(0.42 0.12 145) 100%);
+  --gradient-brand-soft: linear-gradient(110deg, oklch(0.22 0.035 145) 0%, oklch(0.27 0.045 145) 100%);
   --shadow-soft: 0 2px 12px -4px oklch(0 0 0 / 0.5);
   --chart-1: oklch(0.66 0.17 262);
   --chart-2: oklch(0.7 0.17 293);
   --chart-3: oklch(0.72 0.11 205);
   --chart-4: oklch(0.8 0.14 80);
   --chart-5: oklch(0.7 0.15 150);
-  --sidebar: oklch(0.19 0.01 260);
-  --sidebar-foreground: oklch(0.9 0.01 260);
-  --sidebar-primary: oklch(0.7 0.17 290);
-  --sidebar-primary-foreground: oklch(0.15 0.02 262);
-  --sidebar-accent: oklch(0.26 0.01 260);
+  --sidebar: oklch(0.19 0.025 145);
+  --sidebar-foreground: oklch(0.94 0.01 145);
+  --sidebar-primary: var(--brand);
+  --sidebar-primary-foreground: var(--brand-foreground);
+  --sidebar-accent: oklch(0.26 0.035 145);
   --sidebar-accent-foreground: oklch(0.98 0 0);
   --sidebar-border: oklch(1 0 0 / 8%);
-  --sidebar-ring: oklch(0.7 0.17 290);
+  --sidebar-ring: var(--brand);
 }
 
 @layer base {
