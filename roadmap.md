@@ -1,11 +1,12 @@
 # Roadmap
 
-- [ ] Pedido 07/12: aplicar M2 e depois M1 corrigido na base real; ligar funções, convites, membros, revisões, limites e auditoria ao painel; criar /convite; testar isoladamente e no painel sem dados financeiros fictícios, sem atribuir revisores/aprovadores e sem alterar 10.000/200.000 AOA.
+- [x] Pedido 07/12: M2, M1 e separação de leitura aplicados (0017–0019); painel funcional e /convite ligados; 74 testes M2 e 20 testes conjuntos aprovados em bases descartáveis; Gestor Geral e recusa sem permissão verificados no navegador; 10.000/200.000 AOA inalterados, sem membros, convites ou propostas fictícias.
+- [ ] Convites reais: aguardam indicação das pessoas para revisor inicial de equipa e aprovador exclusivo de limites; nenhum email real foi enviado nem aceite nesta validação.
 - [x] Pedido 06/12: M2 consolidado ensaiado exclusivamente em PostgreSQL local descartável; 47 testes PostgreSQL e 26 verificações estáticas aprovados após correção; sem M1, produção ou email real.
 
 - [x] Pedido 04/12 retomado: M2 completo corrigido e relatório entregue para revisão; bootstrap de equipa sem aprovador prévio, identidade vinculada, tokens internos, supressão de emails e auditoria preservada. 29 verificações de conteúdo aprovadas; sintaxe de 68 instruções e 15 definições analisada sem executar SQL. 16 testes de integração NÃO executados. Nenhum SQL/dado real alterado.
-- [ ] M2 corrigido: aguarda nova revisão/autorização expressa, autorização para ensaio descartável e integração da página /convite/envio real; primeiro revisor de equipa e aprovador de limites independentes ainda não indicados.
-- [ ] Compatibilidade M1: revisão independente encontrou revogação de INSERT da auditoria e mudança de acesso em M1; M1 não foi alterado nem aplicado nesta correção exclusiva de M2. Rever antes de qualquer aplicação conjunta.
+- [x] M2 corrigido: revisão/autorização expressa e ensaio descartável concluídos; página /convite e painel integrados; primeiro revisor e aprovador de limites continuam por indicar.
+- [x] Compatibilidade M1: INSERT de service_role na auditoria preservado, escritores existentes não substituídos; M1 aplicado depois do M2 e ensaiado em conjunto.
 - [x] Pedido 01/12: SQL final M1/M2 e contenção de planos preparados sem aplicar; dupla autorização restrita, convites exclusivos, propostas imutáveis e cálculos por categoria preservados; 19 testes M1/M2/planos e 15 de Checkout aprovados; relatório em docs/finance/relatorio-final-m1-m2-checkout-2026-12-03.md. Nenhum dado real ou pagamento alterado.
 - [ ] Aprovador independente: fica sem atribuição automática e será adicionado manualmente pelo utilizador. Manter apenas o email do Gestor Geral `antoniogarciagarcia375@gmail.com`; alterações de limites continuam bloqueadas até existir outra pessoa verificada, e o Gestor Geral nunca aprova as próprias propostas.
 

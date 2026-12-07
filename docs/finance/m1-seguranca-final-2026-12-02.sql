@@ -1,5 +1,6 @@
 -- LIVE TEKÁ M1 — limites com proposta e aprovação independente.
--- REVISÃO FINAL 02/12/2026. NÃO APLICADO. Requer aprovação expressa e M2 já instalado.
+-- REVISÃO FINAL 02/12/2026. APLICADO em 07/12/2026 pela migration 0018.
+-- Compatibilidade de auditoria corrigida: INSERT de service_role preservado.
 -- Substitui proposta-m1-integracao-revisada.sql: não reescreve levantamentos, saldos,
 -- comissões, Ledger, liquidações nem a contabilização diária por categoria.
 -- Não contém BEGIN/COMMIT: a ferramenta de migração controla a transação.

@@ -77,7 +77,12 @@ export const getManagementOverview = createServerFn({ method: "POST" })
     const canLimitsReview = permissions["limits.review"] === true;
     const canFinanceView = permissions["finance.view"] === true;
     if (!canTeamRead && !canLimitsRead && !canLimitsReview) {
-      throw new Error("Acesso reservado a membros autorizados.");
+      return {
+        roles: [], members: [], invitations: [], changes: [], limits: [], history: [], administrators: [],
+        currentUserId: userId,
+        canTeamRead, canTeamManage, canTeamApprove, canLimitsRead, canLimitsManage, canLimitsReview,
+        canFinanceView, canInvite: false, isAdmin: false,
+      };
     }
 
     const { data: admin, error: adminError } = await supabase.rpc("has_role", {

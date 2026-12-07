@@ -1,5 +1,6 @@
 -- LIVE TEKÁ M2 — equipa operacional sobre autenticação e auditoria existentes.
--- REVISÃO CONSOLIDADA 06/12/2026. NÃO APLICADO. Substitui a integração revisada anterior.
+-- REVISÃO CONSOLIDADA 06/12/2026. APLICADO em 07/12/2026 pela migration 0017.
+-- Separação de leitura equipa/limites reforçada pela migration 0019.
 -- Não contém BEGIN/COMMIT: a ferramenta de migração controla a transação.
 -- A tentativa anterior foi cancelada antes de execução. Nenhuma migração autorizada nesta fase.
 -- Não modifica user_roles, não cria gestores raiz ou autenticação paralela.
@@ -514,4 +515,5 @@ CREATE TRIGGER financial_audit_no_truncate BEFORE TRUNCATE ON public.financial_a
 -- Tabela de convites guarda só hash; payload privado da fila/DLQ contém o link.
 -- Não guardar esse payload em logs ou devolvê-lo ao browser. A retenção da DLQ existente
 -- não é modificada nesta proposta; tokens revogados/usados/expirados são recusados.
--- Não afirmar entrega, wrapper implementado ou /convite funcional: integração pendente.
+-- Painel e /convite ligados em 07/12/2026. queued nunca significa entrega;
+-- nenhum convite real foi criado durante a validação sem destinatários indicados.

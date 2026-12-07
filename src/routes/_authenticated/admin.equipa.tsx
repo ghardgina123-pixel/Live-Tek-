@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, Link } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Check, History, Loader2, Pencil, ShieldCheck, UserPlus, Users, X } from "lucide-react";
@@ -50,6 +50,8 @@ function TeamManagement() {
   const memberEmail = (userId: string) => data.invitations.find((invite) => invite.accepted_by === userId)?.email ?? null;
   const teamChanges = data.changes.filter((change) => change.operation !== "limits.change");
   const teamHistory = data.history.filter((entry) => entry.resource === "staff_members" || entry.resource === "staff_roles");
+
+  if (!data.canTeamRead) return <AppShell><main className="mx-auto flex min-h-[60vh] w-full max-w-md flex-col items-center justify-center px-5 text-center"><ShieldCheck className="mb-4 text-primary" size={36} /><h1 className="text-xl font-semibold">Acesso reservado</h1><p className="mt-2 text-sm text-muted-foreground">A sua conta não tem a permissão de consulta da equipa.</p><Button asChild className="mt-5"><Link to="/perfil">Voltar ao perfil</Link></Button></main></AppShell>;
 
   const decide = async (id: string, approve: boolean) => {
     const reason = window.prompt(approve ? "Motivo da aprovação:" : "Motivo da rejeição:", "");

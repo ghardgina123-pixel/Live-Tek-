@@ -134,6 +134,13 @@
       "when": 1796642621609,
       "tag": "0018_m1_reviewed_withdrawal_limits",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1796643259150,
+      "tag": "0019_m2_separate_team_and_limit_proposal_reads",
+      "breakpoints": true
     }
   ]
 }
