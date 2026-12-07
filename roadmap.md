@@ -1,5 +1,7 @@
 # Roadmap
 
+- [ ] Pedido 07/12 Conjunto 3: aplicar consulta mascarada, revelação exclusiva auditada, histórico, filtros e auditoria bancária; validar isoladamente e no painel autenticado; publicar e entregar relatório único.
+
 - [x] Pedido 07/12: M2, M1 e separação de leitura aplicados (0017–0019); painel funcional e /convite ligados; 74 testes M2 e 20 testes conjuntos aprovados em bases descartáveis; Gestor Geral e recusa sem permissão verificados no navegador; 10.000/200.000 AOA inalterados, sem membros, convites ou propostas fictícias.
 - [ ] Convites reais: aguardam indicação das pessoas para revisor inicial de equipa e aprovador exclusivo de limites; nenhum email real foi enviado nem aceite nesta validação.
 - [x] Pedido 06/12: M2 consolidado ensaiado exclusivamente em PostgreSQL local descartável; 47 testes PostgreSQL e 26 verificações estáticas aprovados após correção; sem M1, produção ou email real.

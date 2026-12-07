@@ -1,0 +1,52 @@
+import { readFileSync } from 'node:fs';
+import postgres from 'postgres';
+import { beforeAll, afterAll, describe, it, expect } from 'vitest';
+const enabled=process.env['CONJUNTO3_LOCAL_TEST']==='1';
+const db=postgres({host:'/tmp/liveteka-c3-isolated/socket',port:55445,user:'postgres',max:1});
+const manager='ec01cf61-f7cb-438e-a864-2e7020198658';
+const finance='00000000-0000-4000-8000-000000000005';
+const otherAdmin='00000000-0000-4000-8000-000000000002';
+const store='00000000-0000-4000-8000-000000000201';
+const affiliate='00000000-0000-4000-8000-000000000202';
+const account='12345678901234567890';
+async function asUser<T>(id:string,fn:()=>Promise<T>){await db`select set_config('test.uid',${id},false)`;await db.unsafe('SET ROLE authenticated');try{return await fn();}finally{await db.unsafe('RESET ROLE');}}
+async function list(id=manager,filters:Record<string,string|number>={}){const [r]=await asUser(id,()=>db`select finance_beneficiaries(${db.json(filters)}) r`);return r?.['r'] as {total:number;canReveal:boolean;rows:Record<string,unknown>[]};}
+describe.skipIf(!enabled)('Conjunto 3 PostgreSQL isolado com M2 real',()=>{
+beforeAll(async()=>{
+ await db.unsafe(readFileSync('src/lib/__tests__/fixtures/m1-m2-security.sql','utf8'));
+ await db.unsafe(readFileSync('docs/finance/m2-seguranca-final-2026-12-01.sql','utf8'));
+ await db.unsafe(readFileSync('src/lib/__tests__/fixtures/conjunto3.sql','utf8'));
+ await db.unsafe(readFileSync('docs/finance/conjunto3-consulta-auditoria.sql','utf8'));
+ await db`insert into stores(id,owner_id,name) values(${store},${finance},'LOCAL C3 STORE')`;
+ await db`insert into customer_fiscal_profiles(user_id,bi_normalized,legal_name,identity_locked_at) values(${finance},'123456789LA001','LOCAL HOLDER',now())`;
+ await db`insert into store_private(store_id,bank_name,bank_account,bank_holder) values(${store},'LOCAL BANK',${account},'LOCAL HOLDER')`;
+ await db`insert into affiliate_accounts(id,user_id) values(${affiliate},${finance})`;
+ await db`insert into user_payment_accounts(user_id,method_type,bank_name,account_holder,account_number,is_default) values(${finance},'bank_transfer','LOCAL BANK','LOCAL HOLDER',${account},true)`;
+ await db`insert into staff_roles(id,name,category,permissions,created_by) values('00000000-0000-4000-8000-000000000203','LOCAL FINANCE','contabilista',ARRAY['finance.view'],${manager})`;
+ await db`insert into staff_members(user_id,role_id,status,permissions,invited_by) values(${finance},'00000000-0000-4000-8000-000000000203','active',ARRAY['finance.view'],${manager})`;
+ await db`insert into store_withdrawals(store_id,amount_aoa,status,destination) values(${store},10000,'PENDING_REVIEW',${db.json({account})})`;
+},60000);
+afterAll(async()=>{await db.end();});
+it('lista beneficiários reais do ensaio',async()=>{expect((await list()).total).toBe(2);});
+it('pesquisa nome',async()=>{expect((await list(manager,{search:'C3 STORE'})).total).toBe(1);});
+it('pesquisa email',async()=>{expect((await list(manager,{search:'invited.person@local.test'})).total).toBe(2);});
+it('filtra tipo',async()=>{expect((await list(manager,{kind:'affiliate'})).total).toBe(1);});
+it('filtra banco',async()=>{expect((await list(manager,{bank:'NO SUCH BANK'})).total).toBe(0);});
+it('filtra validação sem afirmar confirmação bancária',async()=>{expect((await list(manager,{validation:'registered'})).total).toBe(2);});
+it('filtra data',async()=>{expect((await list(manager,{from:'2099-01-01'})).total).toBe(0);});
+it('pagina os resultados',async()=>{expect((await list(manager,{offset:50})).rows).toHaveLength(0);});
+it('mascara conta e BI inclusive para Gestor Geral',async()=>{const r=await list();expect(r.rows[0]?.['account']).toBe('•••• 7890');expect(JSON.stringify(r)).not.toContain(account);expect(JSON.stringify(r)).not.toContain('123456789LA001');});
+it('permite consulta financeira sem revelar',async()=>{expect((await list(finance)).canReveal).toBe(false);});
+it('admin genérico não herda consulta',async()=>{await expect(list(otherAdmin)).rejects.toThrow('not_authorized');});
+it('RPC privada não é acessível diretamente',async()=>{await expect(asUser(finance,()=>db`select * from finance_beneficiary_sources()`)).rejects.toThrow('permission denied');});
+it('RLS/grants impedem leitura integral administrativa direta',async()=>{await expect(asUser(manager,()=>db`select bank_account from store_private`)).rejects.toThrow('permission denied');});
+it('só Gestor Geral revela',async()=>{await expect(asUser(finance,()=>db`select finance_reveal_bank(${store},'store','LOCAL TEST REASON')`)).rejects.toThrow('not_authorized');});
+it('revelação exige motivo',async()=>{await expect(asUser(manager,()=>db`select finance_reveal_bank(${store},'store','')`)).rejects.toThrow('justification_required');});
+it('revelação devolve dados e cria auditoria sem conta integral',async()=>{const [r]=await asUser(manager,()=>db`select finance_reveal_bank(${store},'store','LOCAL TEST REASON') r`);expect(r?.['r'].account).toBe(account);const [a]=await db`select actor_id,metadata from financial_audit_log where action='bank.details.viewed' order by created_at desc limit 1`;expect(a?.['actor_id']).toBe(manager);expect(a?.['metadata'].reason).toBe('LOCAL TEST REASON');expect(JSON.stringify(a)).not.toContain(account);});
+it('histórico devolve destino mascarado',async()=>{const [r]=await asUser(manager,()=>db`select finance_beneficiary_history(${store},'store') r`);expect(r?.['r'].rows[0].amount_aoa).toBe(10000);expect(r?.['r'].rows[0].account).toBe('•••• 7890');});
+it('auditoria filtra beneficiário ação e responsável',async()=>{const [r]=await asUser(manager,()=>db`select finance_audit_search(${db.json({beneficiary:store,kind:'store',action:'bank.details.viewed',actor:manager,status:'viewed'})}) r`);expect(r?.['r'].total).toBe(1);});
+it('alteração bancária regista apenas sufixos',async()=>{await asUser(finance,()=>db`update user_payment_accounts set account_number='99999999999999999999' where user_id=${finance}`);const [r]=await db`select * from financial_audit_log where action='bank.details.update'`;expect(r?.['previous_state']).toBe('•••• 7890');expect(r?.['new_state']).toBe('•••• 9999');expect(r?.['actor_id']).toBe(finance);});
+it('auditoria é imutável até por escritor privilegiado',async()=>{await expect(db`update financial_audit_log set result='tamper'`).rejects.toThrow('immutable_record');await expect(db`delete from financial_audit_log`).rejects.toThrow('immutable_record');});
+it('revogação do membro elimina acesso',async()=>{await db`update staff_members set status='suspended' where user_id=${finance}`;await expect(list(finance)).rejects.toThrow('not_authorized');await db`update staff_members set status='active' where user_id=${finance}`;});
+it('preserva limites, ledger e snapshots de levantamentos',async()=>{const [r]=await db`select min_withdrawal_aoa() minimum,max_daily_withdrawal_aoa() maximum,(select count(*)::int from ledger_entries) ledger,(select destination->>'account' from store_withdrawals limit 1) destination,has_table_privilege('service_role','financial_audit_log','INSERT') writer`;expect(Number(r?.['minimum'])).toBe(10000);expect(Number(r?.['maximum'])).toBe(200000);expect(r?.['ledger']).toBe(0);expect(r?.['destination']).toBe(account);expect(r?.['writer']).toBe(true);});
+});
