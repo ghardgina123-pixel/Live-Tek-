@@ -126,7 +126,7 @@ Limites intactos: **10.000 AOA mínimo, 200.000 AOA máximo diário, Africa/Luan
 
 ## 5. Publicação e limitações reais
 
-Publicação solicitada para `https://www.livemarketplece.live`. O domínio respondeu HTTP 200 e o pacote das novas páginas foi identificado; a confirmação do pacote financeiro com a última proteção adicional será registada após a publicação final.
+Publicação final solicitada para `https://www.livemarketplece.live`, após guardar a implementação. O domínio respondeu HTTP 200 e o pacote das novas páginas foi identificado. A publicação final permanece agendada pela plataforma: a última proteção adicional já está aplicada na base real e testada na aplicação local, mas o seu pacote financeiro atualizado ainda não foi confirmado no domínio durante esta validação. Não se declara essa confirmação como concluída.
 
 - Os beneficiários reais consultados não têm destino bancário preenchido válido: a interface mostra dados em falta, não “validado pelo banco”. A revelação real confirmou os dados existentes/BI; a revelação de IBAN/conta preenchidos foi comprovada no ensaio isolado, não com uma conta real preenchida.
 - Não existem pedidos reais de levantamento para apresentar histórico populado na produção. Esse cenário foi validado na base descartável, sem criar pedidos fictícios na produção.
