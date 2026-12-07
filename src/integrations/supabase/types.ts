@@ -4463,6 +4463,7 @@ export type Database = {
           store_name: string
         }[]
       }
+      admin_operational_metrics: { Args: { _filters?: Json }; Returns: Json }
       admin_payout_requests: {
         Args: Record<PropertyKey, never>
         Returns: {
@@ -4915,6 +4916,25 @@ export type Database = {
       max_daily_withdrawal_aoa: {
         Args: Record<PropertyKey, never>
         Returns: number
+      }
+      metrics_source_rows: {
+        Args: Record<PropertyKey, never>
+        Returns: {
+          amount: number
+          category: string
+          country_id: string
+          district_id: string
+          id: string
+          label: string
+          metric: string
+          municipality_id: string
+          occurred_at: string
+          province_id: string
+          source: string
+          state: string
+          store_id: string
+          user_types: string[]
+        }[]
       }
       min_withdrawal_aoa: { Args: Record<PropertyKey, never>; Returns: number }
       move_to_dlq: {

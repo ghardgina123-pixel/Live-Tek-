@@ -162,6 +162,13 @@
       "when": 1796649223405,
       "tag": "0022_conjunto3_bank_access_alerts",
       "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1796652143249,
+      "tag": "0023_read_only_operational_metrics",
+      "breakpoints": true
     }
   ]
 }
