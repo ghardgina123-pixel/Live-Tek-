@@ -4171,6 +4171,121 @@ export type Database = {
         }
         Relationships: []
       }
+      support_ticket_events: {
+        Row: {
+          action: string
+          actor_id: string
+          created_at: string
+          from_value: string | null
+          id: string
+          ticket_id: string
+          to_value: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          action: string
+          actor_id: string
+          created_at?: string
+          from_value?: string | null
+          id?: string
+          ticket_id: string
+          to_value?: string | null
+        }
+        Update: {
+          action?: string
+          actor_id?: string
+          created_at?: string
+          from_value?: string | null
+          id?: string
+          ticket_id?: string
+          to_value?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "support_ticket_events_ticket_id_fkey"
+            columns: ["ticket_id"]
+            isOneToOne: false
+            referencedRelation: "support_tickets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      support_ticket_messages: {
+        Row: {
+          author_id: string
+          body: string
+          created_at: string
+          from_staff: boolean
+          id: string
+          ticket_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          author_id: string
+          body: string
+          created_at?: string
+          from_staff?: boolean
+          id?: string
+          ticket_id: string
+        }
+        Update: {
+          author_id?: string
+          body?: string
+          created_at?: string
+          from_staff?: boolean
+          id?: string
+          ticket_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "support_ticket_messages_ticket_id_fkey"
+            columns: ["ticket_id"]
+            isOneToOne: false
+            referencedRelation: "support_tickets"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      support_tickets: {
+        Row: {
+          assigned_to: string | null
+          category: string
+          created_at: string
+          id: string
+          reference: string
+          status: string
+          subject: string
+          updated_at: string
+          user_id: string
+          user_unread: boolean
+        }
+        ComputedFields: never
+        Insert: {
+          assigned_to?: string | null
+          category: string
+          created_at?: string
+          id?: string
+          reference?: string
+          status?: string
+          subject: string
+          updated_at?: string
+          user_id: string
+          user_unread?: boolean
+        }
+        Update: {
+          assigned_to?: string | null
+          category?: string
+          created_at?: string
+          id?: string
+          reference?: string
+          status?: string
+          subject?: string
+          updated_at?: string
+          user_id?: string
+          user_unread?: boolean
+        }
+        Relationships: []
+      }
       suppressed_emails: {
         Row: {
           created_at: string
@@ -5111,6 +5226,37 @@ export type Database = {
       subscription_renewal_notices: {
         Args: Record<PropertyKey, never>
         Returns: number
+      }
+      support_agent_reply: {
+        Args: { p_body: string; p_status?: string; p_ticket: string }
+        Returns: undefined
+      }
+      support_agent_update: {
+        Args: {
+          p_assign_me?: boolean
+          p_category?: string
+          p_status?: string
+          p_ticket: string
+        }
+        Returns: undefined
+      }
+      support_create_ticket: {
+        Args: { p_body: string; p_category: string; p_subject: string }
+        Returns: Json
+      }
+      support_is_agent: { Args: Record<PropertyKey, never>; Returns: boolean }
+      support_my_thread: {
+        Args: { p_ticket: string }
+        Returns: {
+          body: string
+          created_at: string
+          from_live_teka: boolean
+          id: string
+        }[]
+      }
+      support_user_reply: {
+        Args: { p_body: string; p_ticket: string }
+        Returns: undefined
       }
       withdrawal_bank_identifier_valid: {
         Args: { _identifier: string }
