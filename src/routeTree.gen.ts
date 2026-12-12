@@ -56,6 +56,7 @@ import { Route as ServicosIdRouteImport } from './routes/servicos.$id'
 import { Route as AuthenticatedAdminAprendizagemRouteImport } from './routes/_authenticated/admin.aprendizagem'
 import { Route as AuthenticatedAdminAuditoriaRouteImport } from './routes/_authenticated/admin.auditoria'
 import { Route as AuthenticatedAdminBeneficiariosRouteImport } from './routes/_authenticated/admin.beneficiarios'
+import { Route as AuthenticatedAdminComunicacaoRouteImport } from './routes/_authenticated/admin.comunicacao'
 import { Route as AuthenticatedAdminEquipaRouteImport } from './routes/_authenticated/admin.equipa'
 import { Route as AuthenticatedAdminFinanceiroRouteImport } from './routes/_authenticated/admin.financeiro'
 import { Route as AuthenticatedAdminImobiliariasRouteImport } from './routes/_authenticated/admin.imobiliarias'
@@ -326,6 +327,12 @@ const AuthenticatedAdminBeneficiariosRoute =
     path: '/admin/beneficiarios',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedAdminComunicacaoRoute =
+  AuthenticatedAdminComunicacaoRouteImport.update({
+    id: '/admin/comunicacao',
+    path: '/admin/comunicacao',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedAdminEquipaRoute =
   AuthenticatedAdminEquipaRouteImport.update({
     id: '/admin/equipa',
@@ -536,6 +543,7 @@ export interface FileRoutesByFullPath {
   '/admin/aprendizagem': typeof AuthenticatedAdminAprendizagemRoute
   '/admin/auditoria': typeof AuthenticatedAdminAuditoriaRoute
   '/admin/beneficiarios': typeof AuthenticatedAdminBeneficiariosRoute
+  '/admin/comunicacao': typeof AuthenticatedAdminComunicacaoRoute
   '/admin/equipa': typeof AuthenticatedAdminEquipaRoute
   '/admin/financeiro': typeof AuthenticatedAdminFinanceiroRoute
   '/admin/imobiliarias': typeof AuthenticatedAdminImobiliariasRoute
@@ -611,6 +619,7 @@ export interface FileRoutesByTo {
   '/admin/aprendizagem': typeof AuthenticatedAdminAprendizagemRoute
   '/admin/auditoria': typeof AuthenticatedAdminAuditoriaRoute
   '/admin/beneficiarios': typeof AuthenticatedAdminBeneficiariosRoute
+  '/admin/comunicacao': typeof AuthenticatedAdminComunicacaoRoute
   '/admin/equipa': typeof AuthenticatedAdminEquipaRoute
   '/admin/financeiro': typeof AuthenticatedAdminFinanceiroRoute
   '/admin/imobiliarias': typeof AuthenticatedAdminImobiliariasRoute
@@ -689,6 +698,7 @@ export interface FileRoutesById {
   '/_authenticated/admin/aprendizagem': typeof AuthenticatedAdminAprendizagemRoute
   '/_authenticated/admin/auditoria': typeof AuthenticatedAdminAuditoriaRoute
   '/_authenticated/admin/beneficiarios': typeof AuthenticatedAdminBeneficiariosRoute
+  '/_authenticated/admin/comunicacao': typeof AuthenticatedAdminComunicacaoRoute
   '/_authenticated/admin/equipa': typeof AuthenticatedAdminEquipaRoute
   '/_authenticated/admin/financeiro': typeof AuthenticatedAdminFinanceiroRoute
   '/_authenticated/admin/imobiliarias': typeof AuthenticatedAdminImobiliariasRoute
@@ -767,6 +777,7 @@ export interface FileRouteTypes {
     | '/admin/aprendizagem'
     | '/admin/auditoria'
     | '/admin/beneficiarios'
+    | '/admin/comunicacao'
     | '/admin/equipa'
     | '/admin/financeiro'
     | '/admin/imobiliarias'
@@ -842,6 +853,7 @@ export interface FileRouteTypes {
     | '/admin/aprendizagem'
     | '/admin/auditoria'
     | '/admin/beneficiarios'
+    | '/admin/comunicacao'
     | '/admin/equipa'
     | '/admin/financeiro'
     | '/admin/imobiliarias'
@@ -919,6 +931,7 @@ export interface FileRouteTypes {
     | '/_authenticated/admin/aprendizagem'
     | '/_authenticated/admin/auditoria'
     | '/_authenticated/admin/beneficiarios'
+    | '/_authenticated/admin/comunicacao'
     | '/_authenticated/admin/equipa'
     | '/_authenticated/admin/financeiro'
     | '/_authenticated/admin/imobiliarias'
@@ -1323,6 +1336,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedAdminBeneficiariosRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/admin/comunicacao': {
+      id: '/_authenticated/admin/comunicacao'
+      path: '/admin/comunicacao'
+      fullPath: '/admin/comunicacao'
+      preLoaderRoute: typeof AuthenticatedAdminComunicacaoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/admin/equipa': {
       id: '/_authenticated/admin/equipa'
       path: '/admin/equipa'
@@ -1563,6 +1583,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedAdminAprendizagemRoute: typeof AuthenticatedAdminAprendizagemRoute
   AuthenticatedAdminAuditoriaRoute: typeof AuthenticatedAdminAuditoriaRoute
   AuthenticatedAdminBeneficiariosRoute: typeof AuthenticatedAdminBeneficiariosRoute
+  AuthenticatedAdminComunicacaoRoute: typeof AuthenticatedAdminComunicacaoRoute
   AuthenticatedAdminEquipaRoute: typeof AuthenticatedAdminEquipaRoute
   AuthenticatedAdminFinanceiroRoute: typeof AuthenticatedAdminFinanceiroRoute
   AuthenticatedAdminImobiliariasRoute: typeof AuthenticatedAdminImobiliariasRoute
@@ -1593,6 +1614,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedAdminAprendizagemRoute: AuthenticatedAdminAprendizagemRoute,
   AuthenticatedAdminAuditoriaRoute: AuthenticatedAdminAuditoriaRoute,
   AuthenticatedAdminBeneficiariosRoute: AuthenticatedAdminBeneficiariosRoute,
+  AuthenticatedAdminComunicacaoRoute: AuthenticatedAdminComunicacaoRoute,
   AuthenticatedAdminEquipaRoute: AuthenticatedAdminEquipaRoute,
   AuthenticatedAdminFinanceiroRoute: AuthenticatedAdminFinanceiroRoute,
   AuthenticatedAdminImobiliariasRoute: AuthenticatedAdminImobiliariasRoute,

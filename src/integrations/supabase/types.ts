@@ -358,23 +358,29 @@ export type Database = {
         Row: {
           created_at: string
           customer_id: string
+          customer_read_at: string
           id: string
           last_message_at: string
+          seller_read_at: string
           store_id: string
         }
         ComputedFields: never
         Insert: {
           created_at?: string
           customer_id: string
+          customer_read_at?: string
           id?: string
           last_message_at?: string
+          seller_read_at?: string
           store_id: string
         }
         Update: {
           created_at?: string
           customer_id?: string
+          customer_read_at?: string
           id?: string
           last_message_at?: string
+          seller_read_at?: string
           store_id?: string
         }
         Relationships: [
@@ -4827,6 +4833,7 @@ export type Database = {
         Args: { _cap: string; _class: string }
         Returns: boolean
       }
+      chat_mark_read: { Args: { p_conversation: string }; Returns: undefined }
       check_login_throttle: { Args: { _keys: string[] }; Returns: Json }
       clear_login_attempts: { Args: { _keys: string[] }; Returns: undefined }
       confirm_payment_intent_by_reference: {
@@ -5253,6 +5260,15 @@ export type Database = {
           from_live_teka: boolean
           id: string
         }[]
+      }
+      support_notify_agents: {
+        Args: {
+          p_body: string
+          p_kind: string
+          p_ticket: string
+          p_title: string
+        }
+        Returns: undefined
       }
       support_user_reply: {
         Args: { p_body: string; p_ticket: string }

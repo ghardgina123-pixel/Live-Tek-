@@ -96,3 +96,6 @@
 
 - [x] Pedido 07/12 alertas bancários: migração 0022 aplicada; 24 testes PostgreSQL descartáveis + 9 verificações/regressões aprovados; cinco consultas reais justificadas geraram dois alertas/notificações; Gestor Geral, recusa de outra identidade e telemóvel verificados, sem movimentos financeiros. Relatório consolidado entregue.
 - [x] Publicação dos alertas: conclusão confirmada pela plataforma às 13:21 UTC de 07/12; pacote atualizado publicado no domínio oficial.
+
+- [ ] Pedido 12/12 retomado: terminar Centro de Comunicação administrativo sobre support_tickets/RPCs existentes; navegação, notificações e identificação/leitura do chat; validar regras em PostgreSQL descartável e ecrãs no navegador.
+- [ ] Pedido 12/12: esclarecer serviços existentes por tipo de utilizador e preparar demonstração isolada; modalidade de demonstração aguarda escolha do utilizador, sem operações fictícias na produção.
