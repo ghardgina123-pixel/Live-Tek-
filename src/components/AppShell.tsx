@@ -1,5 +1,5 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { Home, Store, Play, ShoppingCart, User, Sparkles, GraduationCap, LayoutDashboard, BarChart3, Users, Wallet, ShieldCheck, Gauge, Building2, Truck, Video } from "lucide-react";
+import { Home, Store, Play, ShoppingCart, User, Sparkles, GraduationCap, LayoutDashboard, BarChart3, Users, Wallet, ShieldCheck, Gauge, Building2, Truck, Video, MessageCircle, Headphones, Inbox } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
 import { ThemeToggle } from "@/components/ThemeToggle";
@@ -109,8 +109,21 @@ const linkCls = (active: boolean) =>
   }`;
 
 /** Navegação lateral para computador; no telemóvel mantém-se a barra inferior. */
+function useSupportAgent() {
+  const { user } = useAuth();
+  const [allowed, setAllowed] = useState(false);
+  useEffect(() => {
+    if (!user) { setAllowed(false); return; }
+    let active = true;
+    supabase.rpc("support_is_agent").then(({ data }) => { if (active) setAllowed(data === true); });
+    return () => { active = false; };
+  }, [user?.id]);
+  return allowed;
+}
+
 function DesktopSidebar({ pathname, cartCount, labelFor }: { pathname: string; cartCount: number; labelFor: (k: (typeof tabs)[number]["key"]) => string }) {
   const isAdmin = useIsAdmin();
+  const canSupport = useSupportAgent();
   const { user } = useAuth();
   const is = (to: string) => pathname === to || (to !== "/home" && pathname.startsWith(to));
   return (
@@ -132,7 +145,15 @@ function DesktopSidebar({ pathname, cartCount, labelFor }: { pathname: string; c
             );
           })}
           <Link to="/aprender" className={linkCls(is("/aprender"))}><GraduationCap size={17} /> Centro de Aprendizagem</Link>
+          {user && <Link to="/chat" className={linkCls(is("/chat"))}><MessageCircle size={17} /> Mensagens</Link>}
+          <Link to="/contactar" className={linkCls(is("/contactar"))}><Headphones size={17} /> Contactar o Live Teká</Link>
         </div>
+        {canSupport && !isAdmin && (
+          <div className="space-y-1">
+            <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-sidebar-foreground/50">Gestão</p>
+            <Link to="/admin/comunicacao" className={linkCls(is("/admin/comunicacao"))}><Inbox size={17} /> Centro de Comunicação</Link>
+          </div>
+        )}
         {user && (
           <div className="space-y-1">
             <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-sidebar-foreground/50">Trabalho</p>
@@ -145,6 +166,7 @@ function DesktopSidebar({ pathname, cartCount, labelFor }: { pathname: string; c
           <div className="space-y-1">
             <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-sidebar-foreground/50">Gestão</p>
             <Link to="/admin-dashboard" className={linkCls(pathname === "/admin-dashboard")}><Gauge size={17} /> Painel de gestão</Link>
+            <Link to="/admin/comunicacao" className={linkCls(is("/admin/comunicacao"))}><Inbox size={17} /> Centro de Comunicação</Link>
             <Link to="/admin/metricas" search={metricsFilters.parse({})} className={linkCls(is("/admin/metricas"))}><BarChart3 size={17} /> Métricas</Link>
             <Link to="/admin/lojas" className={linkCls(is("/admin/lojas"))}><Store size={17} /> Aprovação de lojas</Link>
             <Link to="/admin/imobiliarias" className={linkCls(is("/admin/imobiliarias"))}><Building2 size={17} /> Imobiliárias</Link>

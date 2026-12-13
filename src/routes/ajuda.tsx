@@ -37,6 +37,10 @@ function Ajuda() {
         <h1 className="text-lg font-semibold">Ajuda e suporte</h1>
       </header>
       <div className="space-y-3 px-5 py-5">
+        <Link to="/contactar" className="flex items-center gap-3 rounded-xl border border-border bg-card p-3">
+          <MessageCircle size={18} className="text-primary" />
+          <div className="min-w-0 flex-1"><p className="text-sm font-semibold">Contactar o Live Teká</p><p className="text-xs text-muted-foreground">Envie e acompanhe mensagens na sua conta</p></div>
+        </Link>
         <a href="mailto:tussalakaka.contatos@gmail.com" className="flex items-center gap-3 rounded-xl border border-border p-3">
           <Mail size={18} className="text-primary" />
           <div><p className="text-sm font-semibold">Email</p><p className="text-xs text-muted-foreground">tussalakaka.contatos@gmail.com</p></div>

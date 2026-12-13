@@ -98,4 +98,4 @@
 - [x] Publicação dos alertas: conclusão confirmada pela plataforma às 13:21 UTC de 07/12; pacote atualizado publicado no domínio oficial.
 
 - [ ] Pedido 12/12 retomado: terminar Centro de Comunicação administrativo sobre support_tickets/RPCs existentes; navegação, notificações e identificação/leitura do chat; validar regras em PostgreSQL descartável e ecrãs no navegador.
-- [ ] Pedido 12/12: esclarecer serviços existentes por tipo de utilizador e preparar demonstração isolada; modalidade de demonstração aguarda escolha do utilizador, sem operações fictícias na produção.
+- [ ] Pedido 12/12: esclarecer serviços existentes por tipo de utilizador e preparar demonstração isolada; em 13/12 o utilizador escolheu um ambiente independente completo, com base e configuração próprias, sem dados ou operações da produção e sem pagamentos simulados apresentados como reais.

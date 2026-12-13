@@ -1,6 +1,6 @@
 import { brandMeta } from "@/lib/brand-meta";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Settings, Package, Heart, MapPin, HelpCircle, LogOut, ChevronRight, BadgeCheck, Store as StoreIcon, Truck, Home as HomeIcon, Shield, Camera, Loader2 } from "lucide-react";
+import { Settings, Package, Heart, MapPin, HelpCircle, LogOut, ChevronRight, BadgeCheck, Store as StoreIcon, Truck, Home as HomeIcon, Shield, Camera, Loader2, MessageCircle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
@@ -211,6 +211,13 @@ function Perfil() {
             </Link>
           </li>
         )}
+        <li>
+          <Link to="/contactar" className="flex w-full items-center gap-3 px-3 py-4 text-left">
+            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-accent-foreground"><MessageCircle size={18} /></div>
+            <span className="flex-1 text-sm font-medium text-foreground">Contactar o Live Teká</span>
+            <ChevronRight size={16} className="text-muted-foreground" />
+          </Link>
+        </li>
         {menu.map(({ icon: Icon, key, badge, to }) => (
           <li key={key}>
             <Link to={to} className="flex w-full items-center gap-3 px-3 py-4 text-left">

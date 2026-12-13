@@ -6,7 +6,7 @@ import {
 import {
   User as UserIcon, MapPin, ShieldCheck, Languages, ShoppingBag, Heart, CreditCard,
   Users, Store as StoreIcon, Package, ClipboardList, Wallet, Sparkles, HelpCircle,
-  FileText, LogOut, ChevronRight, ShieldAlert, GraduationCap, Video,
+  FileText, LogOut, ChevronRight, ShieldAlert, GraduationCap, Video, MessageCircle, Headphones, Inbox,
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
@@ -22,6 +22,7 @@ export function SettingsSheet({ trigger }: Props) {
   const [open, setOpen] = useState(false);
   const [hasStore, setHasStore] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
+  const [canSupport, setCanSupport] = useState(false);
 
   useEffect(() => {
     if (!open || !user) return;
@@ -29,6 +30,7 @@ export function SettingsSheet({ trigger }: Props) {
       .then(({ data }) => setHasStore(!!data));
     supabase.from("user_roles").select("role").eq("user_id", user.id)
       .then(({ data }) => setIsAdmin((data ?? []).some((r) => r.role === "admin")));
+    supabase.rpc("support_is_agent").then(({ data }) => setCanSupport(data === true));
   }, [open, user?.id]);
 
   const handleLogout = async () => {
@@ -60,6 +62,7 @@ export function SettingsSheet({ trigger }: Props) {
           <Row icon={MapPin} label={t("s_enderecos_para_entrega")} to="/enderecos" onClick={close} />
           <Row icon={ShieldCheck} label={t("s_seguranca_e_privacidade")} to="/seguranca" onClick={close} />
           <Row icon={Languages} label={t("s_idioma_regiao_e_moeda")} to="/idioma" onClick={close} />
+          <Row icon={MessageCircle} label="Mensagens" to="/chat" onClick={close} />
         </Section>
 
         <Section title={t("s_como_cliente")}>
@@ -84,13 +87,20 @@ export function SettingsSheet({ trigger }: Props) {
         </Section>
 
         <Section title={t("s_suporte")}>
+          <Row icon={Headphones} label="Contactar o Live Teká" to="/contactar" onClick={close} />
           <Row icon={GraduationCap} label="Centro de Aprendizagem" to="/aprender" onClick={close} />
           <Row icon={HelpCircle} label={t("s_ajuda_e_suporte")} to="/ajuda" onClick={close} />
           <Row icon={FileText} label={t("s_termos_e_privacidade")} to="/termos" onClick={close} />
         </Section>
 
+        {canSupport && !isAdmin && (
+          <Section title={t("s_administracao")}>
+            <Row icon={Inbox} label="Centro de Comunicação" to="/admin/comunicacao" onClick={close} />
+          </Section>
+        )}
         {isAdmin && (
           <Section title={t("s_administracao")}>
+            <Row icon={Inbox} label="Centro de Comunicação" to="/admin/comunicacao" onClick={close} />
             <Row icon={ShieldAlert} label={t("s_aprovar_crm_premium")} to="/admin-crm" onClick={close} />
             <Row icon={Video} label="Vídeos de ajuda" to="/admin/aprendizagem" onClick={close} />
           </Section>

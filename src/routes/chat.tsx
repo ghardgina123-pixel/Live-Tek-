@@ -1,5 +1,6 @@
 import { brandMeta } from "@/lib/brand-meta";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { conversationUnread, participantInitials } from "@/lib/chat-presentation";
+import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Search, Send, ShieldCheck, ArrowLeft, Loader2, MessageCircle } from "lucide-react";
 import { z } from "zod";
@@ -29,6 +30,8 @@ type Conversation = {
   store_id: string;
   customer_id: string;
   last_message_at: string;
+  customer_read_at: string;
+  seller_read_at: string;
   store: { id: string; name: string; logo_url: string | null; owner_id: string } | null;
   customer?: { id: string; display_name: string | null; avatar_url: string | null } | null;
 };
@@ -71,7 +74,7 @@ function ConversationList({ userId, onOpen }: { userId: string; onOpen: (id: str
   const load = async () => {
     const { data } = await supabase
       .from("conversations")
-      .select("id, store_id, customer_id, last_message_at, store:stores(id, name, logo_url, owner_id)")
+      .select("id, store_id, customer_id, last_message_at, customer_read_at, seller_read_at, store:stores(id, name, logo_url, owner_id)")
       .order("last_message_at", { ascending: false });
     const rows = (data as unknown as Conversation[]) ?? [];
     const customerIds = Array.from(new Set(rows.map((r) => r.customer_id)));
@@ -100,7 +103,10 @@ function ConversationList({ userId, onOpen }: { userId: string; onOpen: (id: str
   return (
     <AppShell>
       <header className="px-5 pt-6 pb-3">
-        <h1 className="text-2xl font-bold">Mensagens</h1>
+        <div className="flex items-center justify-between gap-3">
+          <h1 className="text-2xl font-bold">Mensagens</h1>
+          <Link to="/contactar" className="text-xs font-semibold text-primary">Contactar o Live Teká</Link>
+        </div>
         <div className="relative mt-3">
           <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" size={18} />
           <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder={t("search_placeholder")} className="h-11 rounded-xl bg-muted pl-10" />
@@ -123,12 +129,15 @@ function ConversationList({ userId, onOpen }: { userId: string; onOpen: (id: str
               <li key={c.id}>
                 <button onClick={() => onOpen(c.id)} className="flex w-full items-center gap-3 px-5 py-3 text-left">
                   <div className="flex h-12 w-12 items-center justify-center overflow-hidden rounded-full bg-accent text-xl">
-                    {avatar ? <StorageImage bucket={avatarBucket} path={avatar} alt="" className="h-full w-full object-cover" /> : "🛍️"}
+                    {avatar ? <StorageImage bucket={avatarBucket} path={avatar} alt="" className="h-full w-full object-cover" /> : participantInitials(name)}
                   </div>
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center justify-between gap-2">
                       <p className="truncate font-semibold">{name}</p>
-                      <span className="text-[10px] text-muted-foreground">{relTime(c.last_message_at)}</span>
+                      <span className="flex shrink-0 items-center gap-1.5 text-[10px] text-muted-foreground">
+                        {conversationUnread(c, userId) && <span className="h-2.5 w-2.5 rounded-full bg-primary" aria-label="Mensagens não lidas" />}
+                        {relTime(c.last_message_at)}
+                      </span>
                     </div>
                     <p className="truncate text-xs text-muted-foreground">{asSeller ? "Cliente" : "Loja"} · toque para abrir</p>
                   </div>
@@ -159,7 +168,7 @@ function ConversationView({ conversationId, userId, onBack }: { conversationId: 
     (async () => {
       const { data: c } = await supabase
         .from("conversations")
-        .select("id, store_id, customer_id, last_message_at, store:stores(id, name, logo_url, owner_id)")
+        .select("id, store_id, customer_id, last_message_at, customer_read_at, seller_read_at, store:stores(id, name, logo_url, owner_id)")
         .eq("id", conversationId)
         .maybeSingle();
       const conv = c as unknown as Conversation | null;
@@ -192,6 +201,11 @@ function ConversationView({ conversationId, userId, onBack }: { conversationId: 
   }, [conversationId]);
 
   useEffect(() => { endRef.current?.scrollIntoView({ behavior: "smooth" }); }, [msgs.length]);
+
+  useEffect(() => {
+    if (!conv || !msgs.length) return;
+    void supabase.rpc("chat_mark_read", { p_conversation: conversationId });
+  }, [conversationId, conv, msgs.length]);
 
   // Presence + typing channel
   useEffect(() => {
@@ -236,6 +250,7 @@ function ConversationView({ conversationId, userId, onBack }: { conversationId: 
     setSending(true);
     setInput("");
     const { error } = await supabase.from("messages").insert({ conversation_id: conversationId, sender_id: userId, text });
+    if (!error) await supabase.rpc("chat_mark_read", { p_conversation: conversationId });
     setSending(false);
     if (error) { toast.error("Não foi possível enviar"); setInput(text); }
   };
@@ -250,7 +265,7 @@ function ConversationView({ conversationId, userId, onBack }: { conversationId: 
       <header className="sticky top-0 z-10 flex items-center gap-3 border-b border-border bg-background px-4 py-3">
         <button onClick={onBack} aria-label="Voltar"><ArrowLeft size={20} /></button>
         <div className="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full bg-accent text-xl">
-          {avatar ? <StorageImage bucket={avatarBucket} path={avatar} alt="" className="h-full w-full object-cover" /> : "🛍️"}
+          {avatar ? <StorageImage bucket={avatarBucket} path={avatar} alt="" className="h-full w-full object-cover" /> : participantInitials(name)}
         </div>
         <div className="flex-1 min-w-0">
           <p className="truncate text-sm font-semibold">{name}</p>

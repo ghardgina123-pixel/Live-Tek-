@@ -1,3 +1,5 @@
+import { z } from "zod";
+
 export const SUPPORT_CATEGORIES = [
   { id: "geral", label: "Mensagens gerais", hint: "Contactos gerais e dúvidas sem categoria" },
   { id: "esclarecimentos", label: "Esclarecimentos", hint: "Contas, compras, pagamentos, funcionalidades" },
@@ -20,3 +22,8 @@ export const SUPPORT_STATUSES = [
 export const categoryLabel = (id: string) => SUPPORT_CATEGORIES.find((c) => c.id === id)?.label ?? id;
 export const statusLabel = (id: string) => SUPPORT_STATUSES.find((s) => s.id === id)?.label ?? id;
 export const OPEN_STATUSES = ["nova", "pendente", "em_analise"];
+
+export const supportReplySchema = z.object({
+  body: z.string().trim().min(1).max(5000),
+  status: z.enum(["respondida", "aguardando_utilizador", "em_analise"]),
+});

@@ -70,7 +70,7 @@ function Header({ title, back }: { title: string; back?: boolean }) {
 
 function MyTickets() {
   const navigate = useNavigate();
-  const { data, isLoading } = useQuery({
+  const { data, isLoading, isError, refetch } = useQuery({
     queryKey: ["support", "mine"],
     queryFn: async () => {
       const { data, error } = await supabase.from("support_tickets").select("id, reference, category, subject, status, user_unread, updated_at").order("updated_at", { ascending: false });
@@ -83,7 +83,9 @@ function MyTickets() {
       <Header title="Contactar o Live Teká" />
       <Button className="mb-5 w-full sm:w-auto" onClick={() => navigate({ to: "/contactar", search: { novo: true } })}><Plus size={16} /> Nova mensagem</Button>
       <h2 className="mb-2 text-sm font-semibold text-muted-foreground">As minhas solicitações</h2>
-      {isLoading ? <Loader2 className="animate-spin" /> : !data?.length ? (
+      {isLoading ? <Loader2 className="animate-spin" aria-label="A carregar solicitações" /> : isError ? (
+        <div role="alert" className="rounded-xl border border-border p-6 text-center"><p className="text-sm">Não foi possível consultar as solicitações.</p><Button variant="outline" className="mt-3" onClick={() => refetch()}>Tentar novamente</Button></div>
+      ) : !data?.length ? (
         <p className="rounded-xl border border-dashed border-border p-6 text-center text-sm text-muted-foreground">Ainda não enviou nenhuma mensagem ao Live Teká.</p>
       ) : (
         <ul className="space-y-2">
@@ -184,6 +186,8 @@ function Thread({ id }: { id: string }) {
     <>
       <Header title={tk?.subject ?? "Solicitação"} back />
       {tk && <p className="mb-4 text-xs text-muted-foreground">{tk.reference} · {categoryLabel(tk.category)} · <strong>{statusLabel(tk.status)}</strong></p>}
+      {(ticket.isError || msgs.isError) && <div role="alert" className="mb-4 rounded-xl border border-border p-4 text-sm">Não foi possível abrir a conversa. <button className="font-semibold text-primary" onClick={() => { void ticket.refetch(); void msgs.refetch(); }}>Tentar novamente</button></div>}
+      {msgs.isPending && <Loader2 className="mx-auto animate-spin" aria-label="A carregar conversa" />}
       <div className="space-y-3">
         {(msgs.data ?? []).map((m) => (
           <div key={m.id} className={`flex ${m.from_live_teka ? "justify-start" : "justify-end"}`}>
