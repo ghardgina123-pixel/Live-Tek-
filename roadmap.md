@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Fase 1 (18/12): testes isolados do atendimento e do chat executados, 57/57; seis defeitos reproduzidos e corrigidos só no ensaio; relatório final entregue.
+- [ ] Fase 1: aplicar docs/support/correcoes-fase1-proposta.sql na base real, juntamente com a troca das leituras de assigned_to em src/lib/support.functions.ts por support_agent_assignments — aguarda aprovação expressa. Pendentes também: decisão sobre admins sem support.manage, tipo de letra bloqueado pela CSP, lint, testes no navegador com contas reais.
+
 - [x] Pedido 07/12 16:16: restaurar verde/branco nos fundos de marca, destaques e navegação ativa; preservar botões, textos e funcionalidades; verificar computador e telemóvel em ambos os temas.
 
 - [x] Pedido 07/12 visual: nova paleta azul-marinho/violeta, navegação lateral no computador, tema claro/escuro/automático guardado por conta, Centro de Aprendizagem (/aprender) e gestão de vídeos (/admin/aprendizagem), fotografia do produto com pré-visualização/validação/remoção. Estilo das referências aplicado a todos os ecrãs.
