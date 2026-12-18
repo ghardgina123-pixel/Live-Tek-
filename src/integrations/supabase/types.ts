@@ -5234,6 +5234,13 @@ export type Database = {
         Args: Record<PropertyKey, never>
         Returns: number
       }
+      support_agent_assignments: {
+        Args: { p_tickets: string[] }
+        Returns: {
+          assigned_to: string
+          ticket_id: string
+        }[]
+      }
       support_agent_reply: {
         Args: { p_body: string; p_status?: string; p_ticket: string }
         Returns: undefined

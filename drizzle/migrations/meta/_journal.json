@@ -204,6 +204,13 @@
       "when": 1797066048058,
       "tag": "0028_support_center_completion",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1797584163166,
+      "tag": "0029_support_chat_phase1_fixes",
+      "breakpoints": true
     }
   ]
 }
