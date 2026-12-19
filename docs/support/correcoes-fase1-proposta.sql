@@ -1,6 +1,8 @@
 -- LIVE TEKÁ — FASE 1 — PROPOSTA DE CORREÇÕES DO CENTRO DE COMUNICAÇÃO E DO CHAT
--- ESTADO: NÃO APLICADO NA BASE REAL. Só foi executado num PostgreSQL local descartável
--- (docs/support/run-support-isolated.sh). Requer aprovação expressa antes de qualquer aplicação.
+-- ESTADO: APLICADO na base real em 18/12/2026 como drizzle/migrations/0029_support_chat_phase1_fixes.sql.
+-- CORRIGIDO em 19/12/2026 por 0030_chat_participants_grant_and_notification_fix.sql: a permissão
+-- GRANT UPDATE(customer_id,store_id) do ponto 3 foi retirada (contradizia o trigger) e o aviso do
+-- chat deixou de duplicar o aviso "enquanto offline". Este ficheiro fica só como referência histórica.
 -- Não toca Ledger, levantamentos, payouts, comissões, limites, auditoria financeira nem pagamentos.
 -- Não apaga nem altera dados existentes.
 BEGIN;

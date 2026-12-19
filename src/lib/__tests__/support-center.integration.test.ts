@@ -267,11 +267,14 @@ describe.skipIf(!enabled)('Centro de Comunicação e chat — PostgreSQL descart
   });
  });
 
- describe('B. com a proposta docs/support/correcoes-fase1-proposta.sql (não aplicada na base real)', () => {
+ describe('B. com as correções aplicadas na base real (migrations 0029 e 0030)', () => {
   beforeAll(async () => {
-   await db.unsafe(readFileSync('docs/support/correcoes-fase1-proposta.sql', 'utf8'));
-   // A proposta é repetível.
-   await db.unsafe(readFileSync('docs/support/correcoes-fase1-proposta.sql', 'utf8'));
+   for (const f of ['0029_support_chat_phase1_fixes.sql', '0030_chat_participants_grant_and_notification_fix.sql']) {
+    const sql = readFileSync('drizzle/migrations/' + f, 'utf8');
+    await db.unsafe(sql);
+    // As correções são repetíveis.
+    await db.unsafe(sql);
+   }
   });
   transactional();
   coreFlows();
@@ -294,15 +297,59 @@ describe.skipIf(!enabled)('Centro de Comunicação e chat — PostgreSQL descart
    await fails(() => db`update conversations set last_message_at=now() where id=${c}`, 'permission denied');
    await db`select chat_mark_read(${c})`;
   });
-  it('CORRIGIDO: participantes da conversa não podem ser trocados; reenvio idêntico continua aceite', async () => {
+  it('CORRIGIDO: nenhuma coluna da conversa é alterável por contas; a proteção dos participantes mantém-se para acessos internos', async () => {
+   for (const col of ['customer_id', 'store_id', 'customer_read_at', 'seller_read_at', 'last_message_at']) {
+    const [r] = await db`select has_column_privilege('authenticated','public.conversations',${col},'UPDATE') ok`;
+    expect(r?.['ok']).toBe(false);
+   }
    const c = await conversation();
-   await fails(() => db`update conversations set store_id='00000000-0000-4000-8000-0000000000b2' where id=${c}`, 'conversation_participants_immutable');
+   await fails(() => db`update conversations set store_id='00000000-0000-4000-8000-0000000000b2' where id=${c}`, 'permission denied');
    await as(a2);
+   await fails(() => db`update conversations set customer_id=${a3} where id=${c}`, 'permission denied');
+   await fails(() => db`insert into conversations(customer_id,store_id) values(${a1},${storeB})
+    on conflict(customer_id,store_id) do update set customer_id=excluded.customer_id,store_id=excluded.store_id`, /permission denied|row-level security/);
+   await sys();
    await fails(() => db`update conversations set customer_id=${a3} where id=${c}`, 'conversation_participants_immutable');
-   const same = await db`insert into conversations(customer_id,store_id) values(${a1},${storeB})
-    on conflict(customer_id,store_id) do update set customer_id=excluded.customer_id,store_id=excluded.store_id returning id`.catch((e: Error) => e);
-   // A regra de inserção existente (só o próprio cliente) continua a aplicar-se à loja; não é alterada pela proposta.
-   expect(same instanceof Error ? same.message : 'ok').toMatch(/row-level security|ok/);
+  });
+  it('CORRIGIDO: a loja envia campanha pela conversa já aberta pelo cliente, sem a recriar', async () => {
+   const c = await conversation();
+   await as(a2);
+   const [found] = await db`select id from conversations where customer_id=${a1} and store_id=${storeB}`;
+   expect(found?.['id']).toBe(c);
+   await db`insert into messages(conversation_id,sender_id,text) values(${c},${a2},'Campanha local')`;
+   expect((await notifications(a1)).filter((n) => n['kind'] === 'chat_message')).toHaveLength(1);
+  });
+  it('CORRIGIDO: loja offline recebe um único aviso por mensagem; loja online recebe só o aviso do chat', async () => {
+   const c = await conversation(); await sys();
+   await db`update stores set is_online=false where id=${storeB}`;
+   await as(a1); await db`insert into messages(conversation_id,sender_id,text) values(${c},${a1},'Olá loja offline')`;
+   expect((await notifications(a2)).map((n) => n['kind'])).toEqual(['chat_offline']);
+   await sys(); await db`delete from user_notifications where user_id=${a2}`;
+   await db`update stores set is_online=true where id=${storeB}`;
+   await as(a1); await db`insert into messages(conversation_id,sender_id,text) values(${c},${a1},'Olá loja online')`;
+   expect((await notifications(a2)).map((n) => n['kind'])).toEqual(['chat_message']);
+   expect(await notifications(a1)).toHaveLength(0);
+  });
+  it('CORRIGIDO: loja offline responde e o cliente recebe um único aviso; quem envia nunca é avisado', async () => {
+   const c = await conversation(); await sys();
+   await db`update stores set is_online=false where id=${storeB}`;
+   await as(a2); await db`insert into messages(conversation_id,sender_id,text) values(${c},${a2},'Resposta da loja')`;
+   expect((await notifications(a1)).map((n) => n['kind'])).toEqual(['chat_message']);
+   expect(await notifications(a2)).toHaveLength(0);
+  });
+  it('CORRIGIDO: conversa do titular com a própria loja não gera aviso para si próprio', async () => {
+   await as(a2);
+   const [c] = await db`insert into conversations(customer_id,store_id) values(${a2},${storeB}) returning id`;
+   await db`insert into messages(conversation_id,sender_id,text) values(${c?.['id']},${a2},'Nota para mim')`;
+   await sys(); await db`update stores set is_online=false where id=${storeB}`;
+   await as(a2); await db`insert into messages(conversation_id,sender_id,text) values(${c?.['id']},${a2},'Outra nota')`;
+   expect(await notifications(a2)).toHaveLength(0);
+  });
+  it('CORRIGIDO: a função interna de aviso do chat não é executável por contas', async () => {
+   for (const role of ['anon', 'authenticated']) {
+    const [r] = await db`select has_function_privilege(${role},'public.notify_conversation_message()','EXECUTE') ok`;
+    expect(r?.['ok']).toBe(false);
+   }
   });
   it('CORRIGIDO: contas autenticadas sem escrita nem esvaziamento no atendimento', async () => {
    for (const t of tables) {

@@ -29,7 +29,7 @@ INSERT INTO public.profiles(id,display_name) VALUES
  ('00000000-0000-4000-8000-0000000000a4','AGENTE PESSOAL LOCAL');
 INSERT INTO public.profile_public_data(id,display_name) SELECT id,display_name FROM public.profiles;
 
-CREATE TABLE public.stores(id uuid PRIMARY KEY,owner_id uuid NOT NULL,name text,status public.store_status NOT NULL DEFAULT 'active');
+CREATE TABLE public.stores(id uuid PRIMARY KEY,owner_id uuid NOT NULL,name text,status public.store_status NOT NULL DEFAULT 'active',is_online boolean NOT NULL DEFAULT true);
 REVOKE ALL ON public.stores FROM anon,authenticated;
 GRANT SELECT ON public.stores TO anon,authenticated;
 ALTER TABLE public.stores ENABLE ROW LEVEL SECURITY;
@@ -88,3 +88,20 @@ CREATE TRIGGER trg_bump_conversation_last_message AFTER INSERT ON public.message
  FOR EACH ROW EXECUTE FUNCTION public.bump_conversation_last_message();
 -- Não reproduzidos (fora do âmbito e dependentes de serviços externos): limites de frequência
 -- (enforce_rate_limit), aviso por email à loja offline e envio push de notificações.
+
+-- Aviso "enquanto offline" já existente na base real (cópia da definição em vigor).
+CREATE FUNCTION public.notify_offline_store_owner() RETURNS trigger LANGUAGE plpgsql SECURITY DEFINER SET search_path = public AS $$
+DECLARE v_owner uuid; v_online boolean;
+BEGIN
+  SELECT s.owner_id, s.is_online INTO v_owner, v_online
+  FROM public.conversations cv JOIN public.stores s ON s.id = cv.store_id
+  WHERE cv.id = NEW.conversation_id LIMIT 1;
+  IF v_owner IS NOT NULL AND v_owner <> NEW.sender_id AND COALESCE(v_online,false) = false THEN
+    INSERT INTO public.user_notifications (user_id, kind, title, body, url, ref_id)
+    VALUES (v_owner, 'chat_offline', 'Nova mensagem enquanto offline', left(coalesce(NEW.text,''),140), '/chat', NEW.conversation_id);
+  END IF;
+  RETURN NEW;
+EXCEPTION WHEN OTHERS THEN RETURN NEW; END;
+$$;
+REVOKE EXECUTE ON FUNCTION public.notify_offline_store_owner() FROM public, anon, authenticated;
+CREATE TRIGGER trg_notify_offline_store AFTER INSERT ON public.messages FOR EACH ROW EXECUTE FUNCTION public.notify_offline_store_owner();

@@ -211,6 +211,13 @@
       "when": 1797584163166,
       "tag": "0029_support_chat_phase1_fixes",
       "breakpoints": true
+    },
+    {
+      "idx": 30,
+      "version": "7",
+      "when": 1797662105669,
+      "tag": "0030_chat_participants_grant_and_notification_fix",
+      "breakpoints": true
     }
   ]
 }

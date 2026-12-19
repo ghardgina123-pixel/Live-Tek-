@@ -366,12 +366,13 @@ function CampanhasPanel({ storeId, customers, onDone }: { storeId: string; custo
     try {
       let sent = 0;
       for (const c of recipients) {
-        // Ensure conversation exists
+        // Usa a conversa já aberta pelo cliente; os participantes de uma conversa não são alteráveis.
         const { data: conv, error: cErr } = await supabase
           .from("conversations")
-          .upsert({ customer_id: c.customer_id, store_id: storeId }, { onConflict: "customer_id,store_id" })
           .select("id")
-          .single();
+          .eq("customer_id", c.customer_id)
+          .eq("store_id", storeId)
+          .maybeSingle();
         if (cErr || !conv) continue;
         const { error: mErr } = await supabase.from("messages").insert({
           conversation_id: conv.id,
