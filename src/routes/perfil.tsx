@@ -1,6 +1,6 @@
 import { brandMeta } from "@/lib/brand-meta";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Settings, Package, Heart, MapPin, HelpCircle, LogOut, ChevronRight, BadgeCheck, Store as StoreIcon, Truck, Home as HomeIcon, Shield, Camera, Loader2, MessageCircle } from "lucide-react";
+import { Settings, Package, Heart, MapPin, LogOut, ChevronRight, BadgeCheck, Store as StoreIcon, Truck, Home as HomeIcon, Shield, Camera, Loader2, MessageCircle } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
@@ -31,10 +31,9 @@ export const Route = createFileRoute("/perfil")({
   component: Perfil,
 });
 
-const menu: { icon: typeof Package; key: TKey; badge?: string; to: "/compras" | "/favoritos" | "/ajuda" }[] = [
+const menu: { icon: typeof Package; key: TKey; badge?: string; to: "/compras" | "/favoritos" }[] = [
   { icon: Package, key: "my_orders", badge: "3", to: "/compras" },
   { icon: Heart, key: "favorites", to: "/favoritos" },
-  { icon: HelpCircle, key: "help_support", to: "/ajuda" },
 ];
 
 function Perfil() {
