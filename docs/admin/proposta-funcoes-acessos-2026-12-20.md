@@ -1,6 +1,6 @@
 # Live Teká — Painéis, funções e controlo de acesso
 
-Data: 20/12/2026. Estado: **proposta — nada aplicado na base de dados**. Única alteração feita: "Ajuda e Suporte" retirado do Perfil.
+Data da proposta: 20/12/2026. Atualização: 21/12/2026. **Etapa A autorizada e aplicada** (0031); Etapa B permanece proposta. "Ajuda e Suporte" retirado do Perfil; restantes menus aguardam os ajustes pedidos pelo utilizador.
 
 ## 1. Estrutura atual (lida no código e na base real)
 
@@ -95,7 +95,7 @@ Interface na mesma etapa: acrescentar `support.manage` ao painel de Equipa (rót
 5. Histórico: continua em `financial_audit_log` (recursos `staff_members`/`staff_roles`), como hoje.
 
 Pontos que dependem de decisão:
-- A regra atual exige uma segunda pessoa para rever alterações de funções e permissões; hoje não existe revisor, logo nenhuma função nova pode ser aprovada. Manter a revisão independente ou permitir que o Gestor Geral aplique sozinho com auditoria.
+- **Decisão do utilizador, 21/12: manter a segunda pessoa na revisão de funções e permissões.** Não foi alterada a regra existente; a atribuição de novas funções continua dependente de um revisor.
 - Convites continuam exclusivos do Gestor Geral (regra existente).
 - Um «administrador» que não seja o Gestor Geral deixa de ter acesso geral: implica rever as ~75 políticas baseadas no papel `admin`. Hoje só existe uma conta com esse papel.
 
@@ -105,3 +105,16 @@ Pontos que dependem de decisão:
 |---|---|---|
 | 1–9, 11 | Acessos por função, revogação, administrador sem permissões | **Não executados** — dependem das Etapas A/B |
 | 10 | Ajuda e Suporte só em Configurações | Ver resultado na resposta |
+
+
+## 7. Resultado da Etapa A — 21/12/2026
+
+- Aplicada `0031_exclusive_support_stage_a.sql` com exatamente as duas definições da Etapa A; definições e permissões de execução conferidas na base real. As políticas existentes e as operações de atendimento continuam a usar `support_is_agent()`.
+- Centro de Comunicação escondido no painel, barra lateral e Configurações quando essa autorização é recusada. Permissão `support.manage` adicionada à seleção da categoria existente `gestor`; selecionar não concede acesso nem dispensa a revisão independente.
+- PostgreSQL local descartável (socket Unix, ambiente limpo): **90/90** verificações, das quais **28** cobrem o estado com Etapa A. Incluem Gestor Geral sem support.manage, admin genérico recusado, agentes ativos, suspensão/revogação mesmo com papel admin, retirada de permissão, destinatários de avisos, exclusão do remetente e preservação dos fluxos do titular/chat.
+- Validação das solicitações: **7/7** testes.
+- Navegador, sessão real sem permissão: endereço direto mostra «Acesso reservado», sem entrada de atendimento na barra lateral ou Configurações; regresso ao próprio Perfil preservado. O primeiro ensaio usou um localizador incorreto (link em vez de botão) no Perfil; corrigido e ensaio completo aprovado.
+- Gestor Geral e agente autorizado no navegador: **pendentes** de sessões adequadas; não substituídos por resultados fictícios. Nenhum utilizador, membro ou convite criado.
+- Compilação: `build OK` após as alterações. Revisão independente: sem achados funcionais; lint existente não está limpo.
+- Nenhum pacote atualizado nesta etapa. Nenhuma publicação. Nenhuma função financeira ou regra de revisão independente alterada.
+- Restantes menus: utilizador pediu ajustes antes da remoção; nenhuma dessas entradas foi retirada.

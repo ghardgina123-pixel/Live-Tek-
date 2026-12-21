@@ -1,8 +1,13 @@
 # Roadmap
 
+- [x] Etapa A: 0031 aplicada (apenas support_is_agent/support_notify_agents); navegação e seleção support.manage ajustadas; 90/90 testes isolados + 7/7 de validação; navegador confirma recusa de conta sem autorização e perfil preservado. Nenhum módulo financeiro alterado; não publicado.
+- [ ] Etapa A: confirmar no navegador o Gestor Geral e um agente real autorizado; sessão disponível pertence a uma conta sem permissão e não existem membros atribuídos. Aprovação de novas funções continua dependente do segundo revisor.
+- [ ] Restantes menus repetidos: aguardar as localizações ajustadas que o utilizador pretende antes de retirar entradas.
+- [x] Decisão 21/12: manter a segunda pessoa na revisão de funções/permissões; não alterar o mecanismo existente.
+
 - [x] Fase 1 (18/12): testes isolados do atendimento e do chat executados, 57/57; seis defeitos reproduzidos e corrigidos só no ensaio; relatório final entregue.
 - [x] Fase 1 (18–19/12): correções aplicadas na base real (0029) e corrigidas (0030: sem permissão de alterar participantes da conversa, sem aviso duplicado com loja offline); painel de atendimento e campanhas do CRM ajustados; 62/62 testes isolados.
-- [ ] Fase 1: confirmar no navegador com contas reais (tema sem 403, chat entre duas contas, painel de atendimento); decisão sobre admins sem support.manage; tipo de letra bloqueado pela CSP; lint. Não publicado.
+- [ ] Fase 1: confirmar no navegador com contas reais (tema sem 403, chat entre duas contas, painel de atendimento); tipo de letra bloqueado pela CSP; lint. Não publicado.
 
 - [x] Pedido 07/12 16:16: restaurar verde/branco nos fundos de marca, destaques e navegação ativa; preservar botões, textos e funcionalidades; verificar computador e telemóvel em ambos os temas.
 

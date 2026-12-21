@@ -7,6 +7,7 @@ export const PERMISSION_LABELS: Record<string, string> = {
   "finance.invoice.register": "Registar faturas externas",
   "limits.read": "Consultar limites",
   "limits.review": "Aprovar ou rejeitar propostas de limites",
+  "support.manage": "Atender e gerir solicitações do Centro de Comunicação",
   "team.read": "Consultar equipa",
   "team.manage": "Gerir membros e propor alterações",
   "team.approve": "Rever propostas da equipa",
@@ -22,7 +23,7 @@ export const CATEGORY_LABELS: Record<string, string> = {
 export const CATEGORY_PERMISSIONS: Record<string, string[]> = {
   contabilista: ["finance.view", "finance.invoice.register"],
   financeiro: ["finance.view", "finance.prepare", "finance.approve", "finance.process", "finance.reject", "limits.read"],
-  gestor: ["team.read", "team.manage", "team.approve", "limits.read"],
+  gestor: ["team.read", "team.manage", "team.approve", "limits.read", "support.manage"],
   aprovador_limites: ["limits.review"],
 };
 

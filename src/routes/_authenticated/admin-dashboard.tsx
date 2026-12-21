@@ -3,7 +3,7 @@ import { createFileRoute, Link, redirect } from "@tanstack/react-router";
 import { PanelErrorBoundary } from "@/components/PanelErrorBoundary";
 import { useEffect, useState } from "react";
 import { ArrowLeft, Store as StoreIcon, Home as HomeIcon, Building2, CheckCircle2, XCircle, Loader2, UserPlus, Sparkles, Crown, Wallet, BarChart3, Inbox } from "lucide-react";
-import { AppShell } from "@/components/AppShell";
+import { AppShell, useSupportAgent } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
@@ -26,6 +26,7 @@ export const Route = createFileRoute("/_authenticated/admin-dashboard")({
 type StoreRow = { id: string; name: string; status: string; phone: string | null; category: string | null; created_at: string };
 
 function AdminHub() {
+  const canSupport = useSupportAgent();
   return (
     <AppShell>
       <header className="flex items-center gap-3 px-5 pt-6 pb-4 text-white" style={{ background: "var(--gradient-brand)" }}>
@@ -38,7 +39,7 @@ function AdminHub() {
       </header>
 
       <div className="cv-auto px-5 py-4 space-y-3">
-        <Button variant="outline" asChild className="h-auto w-full justify-start gap-3 whitespace-normal py-4"><Link to="/admin/comunicacao"><Inbox className="shrink-0 text-primary" /><span>Centro de Comunicação</span></Link></Button>
+        {canSupport && (<Button variant="outline" asChild className="h-auto w-full justify-start gap-3 whitespace-normal py-4"><Link to="/admin/comunicacao"><Inbox className="shrink-0 text-primary" /><span>Centro de Comunicação</span></Link></Button>)}
         <Button variant="outline" asChild className="h-auto w-full justify-start gap-3 whitespace-normal py-4"><Link to="/admin/metricas" search={metricsFilters.parse({})}><BarChart3 className="shrink-0 text-primary" /><span>Métricas e indicadores</span></Link></Button>
         <Button variant="outline" asChild className="h-auto w-full justify-start gap-3 whitespace-normal py-4"><Link to="/admin/beneficiarios"><Wallet className="shrink-0 text-primary" /><span>Beneficiários e dados bancários</span></Link></Button>
         <Button variant="outline" asChild className="h-auto w-full justify-start gap-3 whitespace-normal py-4"><Link to="/admin/auditoria"><Wallet className="shrink-0 text-primary" /><span>Auditoria financeira</span></Link></Button>

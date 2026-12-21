@@ -40,7 +40,7 @@ function transactional() {
  beforeEach(async () => { await db.unsafe('BEGIN'); });
  afterEach(async () => { await db.unsafe('ROLLBACK'); await db.unsafe('RESET ROLE'); });
 }
-function coreFlows() {
+function coreFlows(exclusiveSupport = false) {
  it.each(categories)('categoria %s: pedido criado com referência, mensagem, evento e aviso ao atendimento', async (category) => {
   await as(a1); const t = await create(category);
   expect(t.reference).toMatch(/^LT-[0-9A-F]{8}$/);
@@ -51,7 +51,7 @@ function coreFlows() {
   const [e] = await db`select count(*)::int n from support_ticket_events where ticket_id=${t.id} and action='created' and to_value=${category}`;
   expect(m?.['n']).toBe(1); expect(e?.['n']).toBe(1);
   const rec = await db`select user_id from user_notifications where kind='support_new' and ref_id=${t.id} order by user_id`;
-  expect(rec.map((r) => r['user_id']).sort()).toEqual([admin2, agent, manager].sort());
+  expect(rec.map((r) => r['user_id']).sort()).toEqual((exclusiveSupport ? [agent, manager] : [admin2, agent, manager]).sort());
  });
  it('categoria, assunto e mensagem inválidos são recusados', async () => {
   await as(a1);
@@ -106,7 +106,7 @@ function coreFlows() {
   const [e] = await db`select from_value,to_value from support_ticket_events where ticket_id=${t.id} and action='user_reply'`;
   expect(e).toMatchObject({ from_value: 'aguardando_utilizador', to_value: 'pendente' });
   const rec = await db`select user_id from user_notifications where kind='support_user_reply' and ref_id=${t.id}`;
-  expect(rec.map((r) => r['user_id']).sort()).toEqual([admin2, agent, manager].sort());
+  expect(rec.map((r) => r['user_id']).sort()).toEqual((exclusiveSupport ? [agent, manager] : [admin2, agent, manager]).sort());
  });
  it('pedido encerrado não aceita nova resposta do titular', async () => {
   await as(a1); const t = await create();
@@ -376,4 +376,56 @@ describe.skipIf(!enabled)('Centro de Comunicação e chat — PostgreSQL descart
    await fails(() => db`select phone from profiles where id=${a1}`, 'permission denied');
   });
  });
+ describe('C. Etapa A — atendimento exclusivo', () => {
+  beforeAll(async () => {
+   await db.unsafe(readFileSync('drizzle/migrations/0031_exclusive_support_stage_a.sql', 'utf8'));
+  });
+  transactional();
+  coreFlows(true);
+  it('Gestor Geral sem support.manage mantém supervisão, leitura e resposta', async () => {
+   await as(a1); const t = await create();
+   await as(manager);
+   const [r] = await db`select support_is_agent() allowed, staff_can('support.manage') permission`;
+   expect(r).toMatchObject({ allowed: true, permission: false });
+   expect(await db`select id from support_tickets where id=${t.id}`).toHaveLength(1);
+   await db`select support_agent_reply(${t.id},'Supervisão institucional')`;
+  });
+  it('admin genérico sem autorização não lê nem responde nem recebe avisos', async () => {
+   await as(a1); const t = await create();
+   await as(admin2);
+   const [r] = await db`select support_is_agent() allowed`;
+   expect(r?.['allowed']).toBe(false);
+   for (const table of tables) expect(await db.unsafe(`select id from ${table}`)).toHaveLength(0);
+   await fails(() => db`select support_agent_reply(${t.id},'Sem autorização')`, 'forbidden');
+   await fails(() => db`select support_agent_update(${t.id},'encerrada')`, 'forbidden');
+   await fails(() => db`select * from support_agent_assignments(ARRAY[${t.id}]::uuid[])`, 'forbidden');
+   expect(await notifications(admin2)).toHaveLength(0);
+  });
+  it.each(['suspended','revoked'])('%s retira autorização e novos avisos mesmo com papel admin', async (status) => {
+   await sys();
+   await db`insert into user_roles(user_id,role) values(${agent},'admin')`;
+   await db`update staff_members set status=${status} where user_id=${agent}`;
+   await as(a1); const t = await create();
+   await as(agent);
+   const [r] = await db`select support_is_agent() allowed`;
+   expect(r?.['allowed']).toBe(false);
+   expect(await db`select id from support_tickets where id=${t.id}`).toHaveLength(0);
+   expect(await notifications(agent)).toHaveLength(0);
+  });
+  it('retirar a permissão impede acesso e novos avisos', async () => {
+   await sys(); await db`update staff_members set permissions=ARRAY[]::text[] where user_id=${agent}`;
+   await as(a1); await create(); await as(agent);
+   const [r] = await db`select support_is_agent() allowed`;
+   expect(r?.['allowed']).toBe(false);
+   expect(await notifications(agent)).toHaveLength(0);
+  });
+  it('aviso de atendimento nunca vai ao próprio remetente', async () => {
+   await as(agent); const t = await create();
+   expect(await notifications(agent)).toHaveLength(0);
+   const n = await notifications(manager);
+   expect(n.filter((r) => r['kind']==='support_new')).toHaveLength(1);
+   expect(n[0]?.['url']).toBe(`/admin/comunicacao?t=${t.id}`);
+  });
+ });
+
 });

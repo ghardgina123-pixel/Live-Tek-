@@ -109,7 +109,7 @@ const linkCls = (active: boolean) =>
   }`;
 
 /** Navegação lateral para computador; no telemóvel mantém-se a barra inferior. */
-function useSupportAgent() {
+export function useSupportAgent() {
   const { user } = useAuth();
   const [allowed, setAllowed] = useState(false);
   useEffect(() => {
@@ -166,7 +166,7 @@ function DesktopSidebar({ pathname, cartCount, labelFor }: { pathname: string; c
           <div className="space-y-1">
             <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-sidebar-foreground/50">Gestão</p>
             <Link to="/admin-dashboard" className={linkCls(pathname === "/admin-dashboard")}><Gauge size={17} /> Painel de gestão</Link>
-            <Link to="/admin/comunicacao" className={linkCls(is("/admin/comunicacao"))}><Inbox size={17} /> Centro de Comunicação</Link>
+            {canSupport && (<Link to="/admin/comunicacao" className={linkCls(is("/admin/comunicacao"))}><Inbox size={17} /> Centro de Comunicação</Link>)}
             <Link to="/admin/metricas" search={metricsFilters.parse({})} className={linkCls(is("/admin/metricas"))}><BarChart3 size={17} /> Métricas</Link>
             <Link to="/admin/lojas" className={linkCls(is("/admin/lojas"))}><Store size={17} /> Aprovação de lojas</Link>
             <Link to="/admin/imobiliarias" className={linkCls(is("/admin/imobiliarias"))}><Building2 size={17} /> Imobiliárias</Link>

@@ -100,7 +100,7 @@ export function SettingsSheet({ trigger }: Props) {
         )}
         {isAdmin && (
           <Section title={t("s_administracao")}>
-            <Row icon={Inbox} label="Centro de Comunicação" to="/admin/comunicacao" onClick={close} />
+            {canSupport && (<Row icon={Inbox} label="Centro de Comunicação" to="/admin/comunicacao" onClick={close} />)}
             <Row icon={ShieldAlert} label={t("s_aprovar_crm_premium")} to="/admin-crm" onClick={close} />
             <Row icon={Video} label="Vídeos de ajuda" to="/admin/aprendizagem" onClick={close} />
           </Section>

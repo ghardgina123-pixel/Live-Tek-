@@ -37,7 +37,7 @@ function Page() {
   const query = useSuspenseQuery(supportInboxOptions({ q: search.q.slice(0,160), category: search.category, status: search.status, page: Math.max(1,Math.min(10000,search.page)) }));
   const data = query.data;
   const [draft, setDraft] = useState(search.q);
-  if (!data.allowed) return <AppShell><section className="mx-auto flex min-h-[60vh] max-w-md flex-col items-center justify-center gap-3 px-5 text-center"><ShieldCheck size={36} /><h1 className="text-xl font-semibold">Acesso reservado</h1><p className="text-sm text-muted-foreground">Só administradores e colaboradores autorizados podem tratar solicitações.</p><Button asChild><Link to="/perfil">Voltar ao perfil</Link></Button></section></AppShell>;
+  if (!data.allowed) return <AppShell><section className="mx-auto flex min-h-[60vh] max-w-md flex-col items-center justify-center gap-3 px-5 text-center"><ShieldCheck size={36} /><h1 className="text-xl font-semibold">Acesso reservado</h1><p className="text-sm text-muted-foreground">Só o Gestor Geral e os agentes expressamente autorizados podem tratar solicitações.</p><Button asChild><Link to="/perfil">Voltar ao perfil</Link></Button></section></AppShell>;
   const totalPending = data.counts.reduce((sum,c) => sum+c.count,0);
   const filter = (values: { category?: string; status?: string; page?: number; q?: string }) => navigate({ search: { ...search, ...values, page: values.page ?? 1, t: undefined } });
   return <AppShell>
