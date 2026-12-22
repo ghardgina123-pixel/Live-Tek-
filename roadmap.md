@@ -2,7 +2,7 @@
 
 - [x] Etapa A: 0031 aplicada (apenas support_is_agent/support_notify_agents); navegação e seleção support.manage ajustadas; 90/90 testes isolados + 7/7 de validação; navegador confirma recusa de conta sem autorização e perfil preservado. Nenhum módulo financeiro alterado; não publicado.
 - [ ] Etapa A: confirmar no navegador o Gestor Geral e um agente real autorizado; sessão disponível pertence a uma conta sem permissão e não existem membros atribuídos. Aprovação de novas funções continua dependente do segundo revisor.
-- [ ] Restantes menus repetidos: aguardar as localizações ajustadas que o utilizador pretende antes de retirar entradas.
+- [x] Menus repetidos (22/12): Perfil sem Endereços/Contactar/Moeda; Configurações sem Compras/Favoritos/atalhos de lojista/atalhos de gestão; Painel de gestão ganhou Vídeos de ajuda e deixou de repetir a lista de lojas pendentes/ativas. Verificado no navegador sem sessão; falta ver com sessão de gestor.
 - [x] Decisão 21/12: manter a segunda pessoa na revisão de funções/permissões; não alterar o mecanismo existente.
 
 - [x] Fase 1 (18/12): testes isolados do atendimento e do chat executados, 57/57; seis defeitos reproduzidos e corrigidos só no ensaio; relatório final entregue.

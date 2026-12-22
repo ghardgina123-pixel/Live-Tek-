@@ -1,10 +1,9 @@
 import { brandMeta } from "@/lib/brand-meta";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
-import { Settings, Package, Heart, MapPin, LogOut, ChevronRight, BadgeCheck, Store as StoreIcon, Truck, Home as HomeIcon, Shield, Camera, Loader2, MessageCircle } from "lucide-react";
+import { Settings, Package, Heart, LogOut, ChevronRight, BadgeCheck, Store as StoreIcon, Truck, Home as HomeIcon, Shield, Camera, Loader2 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { AppShell } from "@/components/AppShell";
-import { CurrencySelector } from "@/components/CurrencySelector";
 import { CountrySelect } from "@/components/LocationCascade";
 import { SettingsSheet } from "@/components/SettingsSheet";
 import { IdentityCard } from "@/components/IdentityCard";
@@ -154,7 +153,7 @@ function Perfil() {
       {user && <IdentityCard />}
 
       <ul className="cv-auto divide-y divide-border px-2">
-        {user && canFinanceView && <li><Link to="/admin/beneficiarios" className="flex w-full items-center gap-3 px-3 py-4 text-left"><Shield size={18} className="text-primary" /><span className="flex-1 text-sm font-semibold">Consulta financeira e beneficiários</span><ChevronRight size={16} className="text-muted-foreground" /></Link></li>}
+        {user && canFinanceView && !isAdmin && <li><Link to="/admin/beneficiarios" className="flex w-full items-center gap-3 px-3 py-4 text-left"><Shield size={18} className="text-primary" /><span className="flex-1 text-sm font-semibold">Consulta financeira e beneficiários</span><ChevronRight size={16} className="text-muted-foreground" /></Link></li>}
         {user && isAdmin && (
           <li>
             <Link to="/admin-dashboard" className="flex w-full items-center gap-3 px-3 py-4 text-left">
@@ -201,22 +200,6 @@ function Perfil() {
             </Link>
           </li>
         )}
-        {user && (
-          <li>
-            <Link to="/enderecos" className="flex w-full items-center gap-3 px-3 py-4 text-left">
-              <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-accent-foreground"><MapPin size={18} /></div>
-              <span className="flex-1 text-sm font-medium text-foreground">{t("addresses")}</span>
-              <ChevronRight size={16} className="text-muted-foreground" />
-            </Link>
-          </li>
-        )}
-        <li>
-          <Link to="/contactar" className="flex w-full items-center gap-3 px-3 py-4 text-left">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-accent text-accent-foreground"><MessageCircle size={18} /></div>
-            <span className="flex-1 text-sm font-medium text-foreground">Contactar o Live Teká</span>
-            <ChevronRight size={16} className="text-muted-foreground" />
-          </Link>
-        </li>
         {menu.map(({ icon: Icon, key, badge, to }) => (
           <li key={key}>
             <Link to={to} className="flex w-full items-center gap-3 px-3 py-4 text-left">
@@ -228,11 +211,6 @@ function Perfil() {
           </li>
         ))}
       </ul>
-
-      <div className="px-5 pt-4">
-        <h3 className="mb-2 text-xs font-bold uppercase text-muted-foreground">{t("currency")}</h3>
-        <CurrencySelector variant="row" />
-      </div>
 
       {user && (
         <div className="px-5 pt-4">

@@ -4,9 +4,8 @@ import {
   Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger, SheetDescription,
 } from "@/components/ui/sheet";
 import {
-  User as UserIcon, MapPin, ShieldCheck, Languages, ShoppingBag, Heart, CreditCard,
-  Users, Store as StoreIcon, Package, ClipboardList, Wallet, Sparkles, HelpCircle,
-  FileText, LogOut, ChevronRight, ShieldAlert, GraduationCap, Video, MessageCircle, Headphones, Inbox,
+  User as UserIcon, MapPin, ShieldCheck, Languages, CreditCard, Users, HelpCircle,
+  FileText, LogOut, ChevronRight, GraduationCap, MessageCircle, Headphones, Inbox,
 } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { supabase } from "@/integrations/supabase/client";
@@ -20,14 +19,11 @@ export function SettingsSheet({ trigger }: Props) {
   const { user, signOut } = useAuth();
   const nav = useNavigate();
   const [open, setOpen] = useState(false);
-  const [hasStore, setHasStore] = useState(false);
   const [isAdmin, setIsAdmin] = useState(false);
   const [canSupport, setCanSupport] = useState(false);
 
   useEffect(() => {
     if (!open || !user) return;
-    supabase.from("stores").select("id").eq("owner_id", user.id).limit(1).maybeSingle()
-      .then(({ data }) => setHasStore(!!data));
     supabase.from("user_roles").select("role").eq("user_id", user.id)
       .then(({ data }) => setIsAdmin((data ?? []).some((r) => r.role === "admin")));
     supabase.rpc("support_is_agent").then(({ data }) => setCanSupport(data === true));
@@ -66,24 +62,8 @@ export function SettingsSheet({ trigger }: Props) {
         </Section>
 
         <Section title={t("s_como_cliente")}>
-          <Row icon={ShoppingBag} label={t("s_minhas_compras")} to="/compras" onClick={close} badge="3" />
-          <Row icon={Heart} label={t("s_favoritos")} to="/favoritos" onClick={close} />
           <Row icon={CreditCard} label={t("s_metodos_de_pagamento")} to="/pagamentos" onClick={close} />
           <Row icon={Users} label={t("s_afiliados")} to="/afiliados" onClick={close} />
-        </Section>
-
-        <Section title={t("s_como_lojista")}>
-          {hasStore ? (
-            <>
-              <Row icon={StoreIcon} label={t("s_minha_loja")} to="/lojista" onClick={close} />
-              <Row icon={Package} label={t("s_meus_produtos")} to="/lojista" onClick={close} />
-              <Row icon={ClipboardList} label={t("s_pedidos_recebidos")} to="/lojista" onClick={close} />
-              <Row icon={Wallet} label={t("s_financeiro_saques")} to="/lojista" onClick={close} />
-              <Row icon={Sparkles} label={t("s_crm_premium")} to="/lojista-crm" onClick={close} badge="PRO" badgeTone="premium" />
-            </>
-          ) : (
-            <Row icon={StoreIcon} label={t("s_quero_vender_registrar_loja")} to="/lojista" onClick={close} />
-          )}
         </Section>
 
         <Section title={t("s_suporte")}>
@@ -98,14 +78,6 @@ export function SettingsSheet({ trigger }: Props) {
             <Row icon={Inbox} label="Centro de Comunicação" to="/admin/comunicacao" onClick={close} />
           </Section>
         )}
-        {isAdmin && (
-          <Section title={t("s_administracao")}>
-            {canSupport && (<Row icon={Inbox} label="Centro de Comunicação" to="/admin/comunicacao" onClick={close} />)}
-            <Row icon={ShieldAlert} label={t("s_aprovar_crm_premium")} to="/admin-crm" onClick={close} />
-            <Row icon={Video} label="Vídeos de ajuda" to="/admin/aprendizagem" onClick={close} />
-          </Section>
-        )}
-
         <div className="px-4 pb-8 pt-2">
           {user ? (
             <button

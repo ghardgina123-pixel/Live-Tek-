@@ -30,18 +30,18 @@ Perfil, dados pessoais e senha: `/editar-perfil` e `/seguranca` estão disponív
 | Funcionalidade | Onde aparece hoje | Localização principal proposta | Estado |
 |---|---|---|---|
 | Ajuda e Suporte | Perfil, Configurações | Configurações | **Feito** |
-| Contactar o Live Teká | Perfil, Configurações, barra lateral | Configurações (+ barra lateral no computador) | Proposto: retirar do Perfil |
-| Endereços | Perfil, Configurações | Configurações › Minha conta | Proposto: retirar do Perfil |
-| Minhas compras / Favoritos | Perfil, Configurações | Perfil | Proposto: retirar de Configurações |
-| Moeda | Perfil, Configurações (Idioma, região e moeda) | Configurações | Proposto: retirar do Perfil |
-| Minha loja / Meus produtos / Pedidos recebidos / Financeiro e saques | 4 linhas em Configurações, todas para o mesmo ecrã; também no Perfil e na barra lateral | Perfil › Painel do lojista | Proposto: uma só linha |
+| Contactar o Live Teká | Perfil, Configurações, barra lateral | Configurações (+ barra lateral no computador) | **Feito 22/12** |
+| Endereços | Perfil, Configurações | Configurações › Minha conta | **Feito 22/12** |
+| Minhas compras / Favoritos | Perfil, Configurações | Perfil | **Feito 22/12** |
+| Moeda | Perfil, Configurações (Idioma, região e moeda) | Configurações | **Feito 22/12** |
+| Minha loja / Meus produtos / Pedidos recebidos / Financeiro e saques | 4 linhas em Configurações, todas para o mesmo ecrã; também no Perfil e na barra lateral | Perfil › Painel do lojista | **Feito 22/12** (só no Perfil e no menu do lojista) |
 | Painel da transportadora / Minhas entregas | Perfil (2 linhas), barra lateral | Manter as duas no Perfil (ecrãs diferentes) | Sem alteração |
 | Afiliados | Configurações, barra lateral | Configurações | Sem alteração (barra lateral é a navegação do computador) |
 | Mensagens | Configurações, barra lateral | Configurações | Sem alteração |
-| Centro de Comunicação | Painel de gestão, barra lateral, Configurações | Painel de gestão (+ barra lateral) | Proposto: retirar de Configurações |
-| Aprovar CRM Premium / Vídeos de ajuda | Painel de gestão ou barra lateral, Configurações | Painel de gestão | Proposto: retirar de Configurações |
-| Consulta financeira e beneficiários | Perfil, Painel de gestão | Painel de gestão | Proposto: manter no Perfil só para quem não vê o Painel de gestão |
-| Auditoria e Beneficiários | ícone repetido (carteira) no Painel de gestão | — | Só aparência |
+| Centro de Comunicação | Painel de gestão, barra lateral, Configurações | Painel de gestão (+ barra lateral) | **Feito 22/12** |
+| Aprovar CRM Premium / Vídeos de ajuda | Painel de gestão ou barra lateral, Configurações | Painel de gestão | **Feito 22/12** |
+| Consulta financeira e beneficiários | Perfil, Painel de gestão | Painel de gestão | **Feito 22/12** |
+| Auditoria e Beneficiários | ícone repetido (carteira) no Painel de gestão | — | **Feito 22/12** |
 
 ## 4. Proposta — Etapa A (atendimento exclusivo; mínima)
 
