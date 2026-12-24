@@ -225,6 +225,13 @@
       "when": 1797834284893,
       "tag": "0031_exclusive_support_stage_a",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1798096394033,
+      "tag": "0032_finance_management_permission_separation",
+      "breakpoints": true
     }
   ]
 }
