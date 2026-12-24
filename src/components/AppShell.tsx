@@ -121,9 +121,26 @@ export function useSupportAgent() {
   return allowed;
 }
 
+/** Permissão de equipa confirmada pela base de dados; serve só para decidir o que a navegação mostra. */
+export function useStaffCan(permission: string) {
+  const { user } = useAuth();
+  const [allowed, setAllowed] = useState(false);
+  useEffect(() => {
+    if (!user) { setAllowed(false); return; }
+    let active = true;
+    supabase.rpc("staff_can", { _permission: permission }).then(({ data }) => { if (active) setAllowed(data === true); });
+    return () => { active = false; };
+  }, [user?.id, permission]);
+  return allowed;
+}
+
 function DesktopSidebar({ pathname, cartCount, labelFor }: { pathname: string; cartCount: number; labelFor: (k: (typeof tabs)[number]["key"]) => string }) {
   const isAdmin = useIsAdmin();
   const canSupport = useSupportAgent();
+  const canFinance = useStaffCan("finance.view");
+  const canLimitsRead = useStaffCan("limits.read");
+  const canLimitsReview = useStaffCan("limits.review");
+  const canTeam = useStaffCan("team.read");
   const { user } = useAuth();
   const is = (to: string) => pathname === to || (to !== "/home" && pathname.startsWith(to));
   return (
@@ -167,14 +184,14 @@ function DesktopSidebar({ pathname, cartCount, labelFor }: { pathname: string; c
             <p className="px-3 pb-1 text-[10px] font-bold uppercase tracking-wider text-sidebar-foreground/50">Gestão</p>
             <Link to="/admin-dashboard" className={linkCls(pathname === "/admin-dashboard")}><Gauge size={17} /> Painel de gestão</Link>
             {canSupport && (<Link to="/admin/comunicacao" className={linkCls(is("/admin/comunicacao"))}><Inbox size={17} /> Centro de Comunicação</Link>)}
-            <Link to="/admin/metricas" search={metricsFilters.parse({})} className={linkCls(is("/admin/metricas"))}><BarChart3 size={17} /> Métricas</Link>
+            {canFinance && (<Link to="/admin/metricas" search={metricsFilters.parse({})} className={linkCls(is("/admin/metricas"))}><BarChart3 size={17} /> Métricas</Link>)}
             <Link to="/admin/lojas" className={linkCls(is("/admin/lojas"))}><Store size={17} /> Aprovação de lojas</Link>
             <Link to="/admin/imobiliarias" className={linkCls(is("/admin/imobiliarias"))}><Building2 size={17} /> Imobiliárias</Link>
-            <Link to="/admin/financeiro" className={linkCls(is("/admin/financeiro"))}><Wallet size={17} /> Financeiro</Link>
-            <Link to="/admin/beneficiarios" className={linkCls(is("/admin/beneficiarios"))}><Wallet size={17} /> Beneficiários</Link>
-            <Link to="/admin/auditoria" className={linkCls(is("/admin/auditoria"))}><ShieldCheck size={17} /> Auditoria</Link>
-            <Link to="/admin/limites" className={linkCls(is("/admin/limites"))}><Gauge size={17} /> Limites</Link>
-            <Link to="/admin/equipa" className={linkCls(is("/admin/equipa"))}><Users size={17} /> Equipa</Link>
+            {canFinance && (<Link to="/admin/financeiro" className={linkCls(is("/admin/financeiro"))}><Wallet size={17} /> Financeiro</Link>)}
+            {canFinance && (<Link to="/admin/beneficiarios" className={linkCls(is("/admin/beneficiarios"))}><Wallet size={17} /> Beneficiários</Link>)}
+            {canFinance && (<Link to="/admin/auditoria" className={linkCls(is("/admin/auditoria"))}><ShieldCheck size={17} /> Auditoria</Link>)}
+            {(canLimitsRead || canLimitsReview) && (<Link to="/admin/limites" className={linkCls(is("/admin/limites"))}><Gauge size={17} /> Limites</Link>)}
+            {canTeam && (<Link to="/admin/equipa" className={linkCls(is("/admin/equipa"))}><Users size={17} /> Equipa</Link>)}
             <Link to="/admin/aprendizagem" className={linkCls(is("/admin/aprendizagem"))}><Video size={17} /> Vídeos de ajuda</Link>
           </div>
         )}

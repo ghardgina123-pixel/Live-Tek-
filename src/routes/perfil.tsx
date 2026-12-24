@@ -153,7 +153,7 @@ function Perfil() {
       {user && <IdentityCard />}
 
       <ul className="cv-auto divide-y divide-border px-2">
-        {user && canFinanceView && !isAdmin && <li><Link to="/admin/beneficiarios" className="flex w-full items-center gap-3 px-3 py-4 text-left"><Shield size={18} className="text-primary" /><span className="flex-1 text-sm font-semibold">Consulta financeira e beneficiários</span><ChevronRight size={16} className="text-muted-foreground" /></Link></li>}
+        {user && canFinanceView && !isAdmin && <li><Link to="/admin/beneficiarios" className="flex w-full items-center gap-3 px-3 py-4 text-left"><Shield size={18} className="text-primary" /><span className="flex-1 text-sm font-semibold">Consulta de beneficiários</span><ChevronRight size={16} className="text-muted-foreground" /></Link></li>}
         {user && isAdmin && (
           <li>
             <Link to="/admin-dashboard" className="flex w-full items-center gap-3 px-3 py-4 text-left">
