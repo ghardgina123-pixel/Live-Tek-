@@ -29,8 +29,8 @@ export const Route = createFileRoute("/_authenticated/admin/financeiro")({
   beforeLoad: async () => {
     const { data: u } = await supabase.auth.getUser();
     if (!u.user) throw redirect({ to: "/login" });
-    const { data: roles } = await supabase.from("user_roles").select("role").eq("user_id", u.user.id);
-    if (!(roles ?? []).some((r) => r.role === "admin")) throw redirect({ to: "/perfil" });
+    const { data: allowed, error } = await supabase.rpc("staff_can", { _permission: "finance.view" });
+    if (error || allowed !== true) throw redirect({ to: "/perfil" });
   },
   component: AdminFinance,
   errorComponent: PanelErrorBoundary,

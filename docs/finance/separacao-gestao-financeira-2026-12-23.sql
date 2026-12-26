@@ -239,3 +239,7 @@ COMMIT;
 -- Bloco B: idem. As definições atuais ficam guardadas no histórico das
 -- migrations 0005–0031 e podem ser regravadas tal como estão.
 -- =====================================================================
+
+-- HISTÓRICO: Blocos A e B autorizados em 24/12/2026 às 07:11 UTC e aplicados como 0032.
+-- Este ficheiro preserva a proposta original; não deve voltar a ser executado.
+-- Resultado e pendências: docs/finance/resultado-separacao-financeira.md.

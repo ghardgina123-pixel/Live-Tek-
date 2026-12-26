@@ -1,7 +1,9 @@
 # Roadmap
 
 - [x] 24/12: Painel de gestão e barra lateral mostram Financeiro/Beneficiários/Auditoria/Métricas só com finance.view, Limites com limits.read|review, Equipa com team.read; entrada do Perfil renomeada «Consulta de beneficiários». Compila; não verificado no navegador com sessão de gestor.
-- [ ] Separação da gestão financeira na base: docs/finance/separacao-gestao-financeira-2026-12-23.sql (Blocos A e B) aguarda aprovação expressa; nada aplicado, 8 testes por executar em PostgreSQL isolado.
+- [x] Blocos A e B: autorização expressa recebida; 0032 aplicada em Lovable Cloud; 16 RPCs e políticas previstas confirmadas; contagens financeiras preservadas (auditoria 33, subscrições 3, limites 10.000/200.000 AOA). 53/53 testes isolados e navegador com conta comum recusada; Financeiro/Subscrições abrem pela permissão finance.view; build OK. Não publicado.
+- [ ] Bloco B: guardas antigas em subscrições/taxas de live ainda exigem admin; leituras diretas dessas tabelas, pedidos e dados privados de lojas ficaram fora do SQL aprovado. Correções adicionais esperam proposta SQL completa e nova autorização. Relatório: docs/finance/resultado-separacao-financeira.md.
+- [ ] Validar no navegador Gestor Geral e colaborador financeiro real; sessões apropriadas e atribuição revista por segunda pessoa não disponíveis. Métricas: alinhamento da entrada com exclusividade do Gestor Geral permanece pendente.
 
 - [x] Etapa A: 0031 aplicada (apenas support_is_agent/support_notify_agents); navegação e seleção support.manage ajustadas; 90/90 testes isolados + 7/7 de validação; navegador confirma recusa de conta sem autorização e perfil preservado. Nenhum módulo financeiro alterado; não publicado.
 - [ ] Etapa A: confirmar no navegador o Gestor Geral e um agente real autorizado; sessão disponível pertence a uma conta sem permissão e não existem membros atribuídos. Aprovação de novas funções continua dependente do segundo revisor.
