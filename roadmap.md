@@ -1,5 +1,8 @@
 # Roadmap
 
+- [x] Complemento financeiro: levantamento das regras restantes e das leituras excluídas; SQL completo e relatório preparados em docs/finance/complemento-permissoes-financeiras-proposta.{sql,md}, sem aplicar; análise de sintaxe apenas.
+- [ ] Complemento financeiro: aprovação expressa do SQL/ajustes de interface; ensaios isolados, aplicação e validação só depois da aprovação. Não publicar nem alterar dados financeiros reais.
+
 - [x] 24/12: Painel de gestão e barra lateral mostram Financeiro/Beneficiários/Auditoria/Métricas só com finance.view, Limites com limits.read|review, Equipa com team.read; entrada do Perfil renomeada «Consulta de beneficiários». Compila; não verificado no navegador com sessão de gestor.
 - [x] Blocos A e B: autorização expressa recebida; 0032 aplicada em Lovable Cloud; 16 RPCs e políticas previstas confirmadas; contagens financeiras preservadas (auditoria 33, subscrições 3, limites 10.000/200.000 AOA). 53/53 testes isolados e navegador com conta comum recusada; Financeiro/Subscrições abrem pela permissão finance.view; build OK. Não publicado.
 - [ ] Bloco B: guardas antigas em subscrições/taxas de live ainda exigem admin; leituras diretas dessas tabelas, pedidos e dados privados de lojas ficaram fora do SQL aprovado. Correções adicionais esperam proposta SQL completa e nova autorização. Relatório: docs/finance/resultado-separacao-financeira.md.
